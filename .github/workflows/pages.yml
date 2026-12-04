@@ -8,6 +8,7 @@ on:
       - '**.js'
       - 'assets/**'
       - 'info/**'
+      - 'tecnico/**'
       - '.nojekyll'
       - '.github/workflows/pages.yml'
   workflow_dispatch:

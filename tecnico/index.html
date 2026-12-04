@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es">
+<head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+ <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://vhdygrooeipxibnpofxf.supabase.co; font-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+ <meta name="theme-color" content="#0b3b47"><meta name="description" content="Acceso al dossier técnico privado de BonoAlerta.">
+ <title>BonoAlerta | Acceso al dossier técnico</title><link rel="icon" href="../info/assets/icon.png" type="image/png">
+ <link rel="stylesheet" href="styles.css?v=20261204-tecnico1"><script defer src="vendor/supabase-2.120.0.js"></script><script defer src="app.js?v=20261204-tecnico1"></script>
+</head>
+<body>
+ <a class="skip" href="#main">Ir al contenido</a>
+ <header class="topbar"><a class="brand" href="/info/" aria-label="BonoAlerta, presentación"><img src="../info/assets/logo.png" width="2172" height="724" alt="BonoAlerta"></a><span class="top-caption">Dossier técnico <span class="private-tag">Privado</span></span><div class="top-actions" id="document-actions" hidden><button id="print-doc" class="quiet" title="Imprimir documento">Imprimir</button><button id="present-doc" class="quiet">Presentar</button><button id="signout" class="quiet">Cerrar sesión</button></div></header>
+ <main id="main">
+  <section id="access" class="access-layout" aria-labelledby="access-title">
+   <div class="access-copy"><p class="eyebrow">BONOALERTA · ACCESO RESTRINGIDO</p><h1 id="access-title">El proyecto,<br><em>por dentro.</em></h1><p>Documentación del funcionamiento y desarrollo de BonoAlerta para acompañar su presentación técnica.</p><div class="access-rule"></div><p class="access-note">Un espacio independiente de la presentación general, reservado a cuentas autorizadas.</p><a href="/info/" class="text-link">Ver la presentación general</a></div>
+   <div class="access-card"><span class="lock-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><h2>Ingresar al dossier</h2><p>Usá tu cuenta de BonoAlerta con permiso de superadministrador.</p><form id="access-form"><label for="email">Correo de BonoAlerta</label><input id="email" name="email" type="email" autocomplete="username" required maxlength="254" placeholder="tu correo autorizado"><label for="password">Contraseña</label><div class="password-control"><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="512"><button type="button" id="show-password" aria-label="Mostrar contraseña" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></div><button class="primary" id="submit-access" type="submit">Ingresar</button></form><p id="access-message" role="status" aria-live="polite"></p><button id="other-account" class="text-button" hidden>Usar otra cuenta</button><p class="access-footnote">La cuenta de BonoAlerta es distinta del acceso al dashboard de Supabase.</p></div>
+  </section>
+  <section id="dossier" class="dossier" hidden aria-label="Dossier técnico privado">
+   <aside class="sidebar"><div class="sidebar-heading"><span class="eyebrow">DOCUMENTACIÓN TÉCNICA</span><h2>BonoAlerta</h2><p id="doc-context"></p></div><label class="search-label" for="topic-search">Buscar un tema</label><input id="topic-search" type="search" placeholder="HTTP, datos, permisos…" autocomplete="off"><nav id="topic-nav" aria-label="Temas del dossier"></nav><p id="search-message" role="status"></p><div class="sidebar-foot"><span id="document-revision"></span><span>Acceso validado</span></div></aside>
+   <div class="reading-area"><div class="mobile-picker"><label for="topic-picker">Tema</label><select id="topic-picker"></select></div><div class="reading-meta"><span id="document-context"></span><span id="reading-position"></span></div><div id="document-content"></div><div class="reading-footer"><button class="quiet" id="previous-topic">Tema anterior</button><span id="footer-position"></span><button class="quiet" id="next-topic">Tema siguiente</button></div><p class="session-status" id="session-message" role="status"></p></div>
+  </section>
+ </main>
+ <footer class="access-bottom" id="access-bottom"><span>BonoAlerta · Documentación privada</span><span>Acceso con tu cuenta del sistema</span></footer>
+ <div id="loading" class="loading" hidden role="status"><span></span>Validando el acceso…</div>
+ <noscript><p class="noscript">Activá JavaScript para autenticar tu acceso. El documento técnico se obtiene del servidor después de validar la cuenta.</p></noscript>
+</body></html>
