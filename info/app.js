@@ -1,0 +1,29 @@
+(()=>{
+ 'use strict';
+ const root=document.documentElement,dialog=document.querySelector('#design-panel'),status=document.querySelector('#design-status');
+ const key='bonoalerta-info-design-v1';
+ const allowed={template:['editorial','producto','institucional'],palette:['original','verde','noche']};
+ function apply({template='editorial',palette='original'}={},save=true){
+  root.dataset.template=allowed.template.includes(template)?template:'editorial';root.dataset.palette=allowed.palette.includes(palette)?palette:'original';
+  document.querySelectorAll('[data-template-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.templateChoice===root.dataset.template)));
+  document.querySelectorAll('[data-palette-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.paletteChoice===root.dataset.palette)));
+  document.querySelector('meta[name="theme-color"]').content={original:'#F8FAFC',verde:'#EDF5EF',noche:'#0A222C'}[root.dataset.palette];
+  if(save){try{localStorage.setItem(key,JSON.stringify({template:root.dataset.template,palette:root.dataset.palette}));status.textContent='Apariencia guardada en este navegador.';}catch{status.textContent='Apariencia aplicada. El navegador no permite guardarla.';}}
+ }
+ try{apply(JSON.parse(localStorage.getItem(key)||'{}'),false);}catch{apply({},false);}
+ document.querySelector('#open-design').addEventListener('click',()=>dialog.showModal());
+ for(const id of ['close-design','finish-design'])document.querySelector('#'+id).addEventListener('click',()=>dialog.close());
+ dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
+ document.querySelectorAll('[data-template-choice]').forEach(b=>b.addEventListener('click',()=>apply({template:b.dataset.templateChoice,palette:root.dataset.palette})));
+ document.querySelectorAll('[data-palette-choice]').forEach(b=>b.addEventListener('click',()=>apply({template:root.dataset.template,palette:b.dataset.paletteChoice})));
+ document.querySelector('#reset-design').addEventListener('click',()=>apply({}));
+ const exit=document.querySelector('#exit-presentation');
+ async function setPresentation(active){
+  if(dialog.open)dialog.close();root.classList.toggle('is-presenting',active);exit.hidden=!active;
+  if(active){try{if(!document.fullscreenElement)await root.requestFullscreen();}catch{/* The clean presentation view also works without fullscreen permission. */}}
+  else if(document.fullscreenElement){try{await document.exitFullscreen();}catch{}}
+ }
+ document.querySelector('#present').addEventListener('click',()=>setPresentation(true));exit.addEventListener('click',()=>setPresentation(false));
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('is-presenting'))setPresentation(false);});
+ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&root.classList.contains('is-presenting')){root.classList.remove('is-presenting');exit.hidden=true;}});
+})();
