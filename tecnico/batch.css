@@ -1,0 +1,67 @@
+.batch-layout{display:grid;grid-template-columns:minmax(265px,.8fr) minmax(0,1.2fr);gap:28px;align-items:center}
+.batch-origin{min-width:0}
+.batch-origin h2{font-size:18px;letter-spacing:-.02em;margin:0 0 14px}
+.batch-records{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.batch-record{display:flex;align-items:center;gap:17px;padding:13px 19px}
+.batch-record+.batch-record{border-top:1px solid var(--line)}
+.batch-record>span{display:grid;place-items:center;width:33px;height:33px;flex-shrink:0;border-radius:8px;color:var(--accent);background:var(--soft);font:600 14px/1 monospace}
+.batch-record strong{font-size:16px;display:block;font-weight:600}
+.batch-record small{display:block;font:14px/1.6 ui-monospace,monospace;color:var(--muted);overflow-wrap:anywhere}
+.batch-endpoint{display:flex;align-items:flex-start;gap:15px;padding:18px 20px;margin-top:19px;background:var(--soft);border:1px solid #c4dfd3;border-radius:12px}
+.batch-endpoint>svg{flex-shrink:0;color:var(--accent);margin-top:3px}
+.batch-endpoint>div{min-width:0}
+.batch-endpoint strong{display:block;font-size:17px;font-weight:600;margin-bottom:8px}
+.batch-endpoint code{display:block;font:14px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
+.batch-endpoint small{display:block;font-size:13px;color:var(--muted);margin-top:5px}
+.batch-code{background:#102f3a;color:#e5f5ef;border:1px solid #143e4a;border-radius:12px;overflow:hidden;min-width:0}
+.batch-tabs{display:flex;gap:5px;align-items:center;padding:8px 12px;border-bottom:1px solid #ffffff20}
+.batch-tabs button{color:#c0d5d3;border:0;background:transparent;font-size:14px;line-height:1.5;padding:7px 16px;border-radius:6px}
+.batch-tabs button[aria-pressed=true]{color:#fff;background:#2d5b64}
+.batch-tabs button:hover{background:#244c56}
+.batch-code pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:19px 22px;min-height:235px;font:14px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2}
+.batch-code>p{margin:0;padding:0 22px 14px;color:#b7d1ce;font-size:14px;line-height:1.6}
+.batch-outcomes{display:flex;gap:8px;flex-wrap:wrap;padding:0 22px 17px;font-size:13px}
+.batch-outcomes>span{display:flex;gap:7px;align-items:center;padding:4px 8px;border-radius:5px}
+.batch-outcomes strong{font-family:ui-monospace,monospace}
+.batch-ok{background:#183f3b;color:#acf0cf}
+.batch-review{background:#3d3c34;color:#f0d3a2}
+.topic[data-layout=batch] .topic-head h1{font-size:clamp(34px,3.3vw,48px)}
+@media(min-width:1000px){
+ .batch-record{padding-block:10px}
+ .batch-record strong{display:inline;margin-right:10px}
+ .batch-record small{display:inline}
+ .batch-endpoint{margin-top:16px}
+}
+@media(max-height:780px) and (min-width:1000px){
+ .topic[data-layout=batch] .topic-head{margin-bottom:12px}
+ .topic[data-layout=batch] .topic-head h1{font-size:36px}
+ .batch-layout{gap:24px}
+ .batch-origin h2{font-size:17px;margin-bottom:10px}
+ .batch-record{padding:5px 17px;gap:13px}
+ .batch-record strong{display:inline;font-size:14px;margin-right:10px}
+ .batch-record small{display:inline;font-size:13px}
+ .batch-endpoint{padding:14px 17px;margin-top:14px}
+ .batch-endpoint strong{font-size:16px;margin-bottom:6px}
+ .batch-endpoint code{font-size:14px}
+ .batch-tabs{padding:6px 10px}
+ .batch-tabs button{padding:5px 14px}
+ .batch-code pre{padding:12px 17px;min-height:200px;font-size:13px;line-height:1.5}
+ .batch-code>p{padding:0 17px 10px;font-size:13px}
+ .batch-outcomes{padding:0 17px 10px;font-size:12px;gap:6px}
+}
+@media(max-width:1000px){
+ .batch-layout{grid-template-columns:minmax(220px,.8fr) minmax(0,1.2fr);gap:19px}
+ .batch-code pre{font-size:13px;padding-inline:16px}
+ .batch-record{padding-inline:14px;gap:11px}
+ .batch-endpoint{padding-inline:14px;gap:10px}
+}
+@media(max-width:720px){
+ .batch-layout{grid-template-columns:1fr;gap:24px}
+ .batch-origin h2{font-size:18px;margin-bottom:14px}
+ .batch-record{padding:13px 17px;gap:15px}
+ .batch-endpoint{margin-top:15px;padding:17px}
+ .batch-endpoint strong{font-size:17px}
+ .batch-code pre{min-height:0;padding:18px 14px;font-size:12px;line-height:1.7}
+ .batch-code>p{padding-inline:15px;font-size:14px}
+ .batch-outcomes{padding-inline:15px;font-size:13px}
+}
