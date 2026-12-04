@@ -17,12 +17,17 @@
  document.querySelectorAll('[data-template-choice]').forEach(b=>b.addEventListener('click',()=>apply({template:b.dataset.templateChoice,palette:root.dataset.palette})));
  document.querySelectorAll('[data-palette-choice]').forEach(b=>b.addEventListener('click',()=>apply({template:root.dataset.template,palette:b.dataset.paletteChoice})));
  document.querySelector('#reset-design').addEventListener('click',()=>apply({}));
- const slides=['portada','necesidad','funciones','uso'];
+ const slides=['portada','necesidad','funciones','uso','informacion','cambios','requisitos','alcance'];
+ const picker=document.querySelector('#slide-picker'),previous=document.querySelector('#previous-slide'),next=document.querySelector('#next-slide');
+ picker.addEventListener('change',()=>{location.hash=picker.value;});
+ previous.addEventListener('click',()=>{const i=slides.indexOf(root.dataset.slide);if(i>0)location.hash=slides[i-1];});
+ next.addEventListener('click',()=>{const i=slides.indexOf(root.dataset.slide);if(i<slides.length-1)location.hash=slides[i+1];});
  function showSlide(){
   const requested=location.hash.slice(1),slide=slides.includes(requested)?requested:'portada';
   document.querySelectorAll('[data-slide-view]').forEach(section=>{section.hidden=section.dataset.slideView!==slide;});
   document.querySelectorAll('[data-slide-target]').forEach(link=>{if(link.dataset.slideTarget===slide)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});
-  root.dataset.slide=slide;document.title='BonoAlerta | '+({portada:'Presentación del sistema',necesidad:'La necesidad que resuelve',funciones:'Qué permite hacer',uso:'Cómo se utiliza'}[slide]);
+  picker.value=slide;previous.disabled=slide===slides[0];next.disabled=slide===slides.at(-1);
+  root.dataset.slide=slide;document.title='BonoAlerta | '+({portada:'Presentación del sistema',necesidad:'La necesidad que resuelve',funciones:'Qué permite hacer',uso:'Cómo se utiliza',informacion:'Información disponible',cambios:'Del cambio al aviso',requisitos:'Requisitos de uso',alcance:'Alcance y evolución'}[slide]);
   window.scrollTo({top:0,behavior:'instant'});
  }
  window.addEventListener('hashchange',showSlide);showSlide();
@@ -50,6 +55,12 @@
    e.preventDefault();e.stopPropagation();selectJourney(journeyTabs[next],true);
   });
  });
+ const viewTabs=[...document.querySelectorAll('[data-view]')];
+ function selectView(tab,focus=false){viewTabs.forEach(b=>{const active=b===tab;b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;document.querySelector('#'+b.getAttribute('aria-controls')).hidden=!active;});if(focus)tab.focus();}
+ viewTabs.forEach((tab,i)=>{tab.addEventListener('click',()=>selectView(tab));tab.addEventListener('keydown',e=>{let n;if(e.key==='ArrowDown')n=(i+1)%viewTabs.length;else if(e.key==='ArrowUp')n=(i-1+viewTabs.length)%viewTabs.length;else return;e.preventDefault();e.stopPropagation();selectView(viewTabs[n],true);});});
+ const videoDialog=document.querySelector('#video-dialog'),video=document.querySelector('#explainer-video');
+ ['open-video','header-video'].forEach(id=>document.querySelector('#'+id).addEventListener('click',()=>videoDialog.showModal()));
+ document.querySelector('#close-video').addEventListener('click',()=>videoDialog.close());videoDialog.addEventListener('close',()=>video.pause());
  const exit=document.querySelector('#exit-presentation');
  async function setPresentation(active){
   if(dialog.open)dialog.close();root.classList.toggle('is-presenting',active);exit.hidden=!active;
@@ -59,7 +70,7 @@
  document.querySelector('#present').addEventListener('click',()=>setPresentation(true));exit.addEventListener('click',()=>setPresentation(false));
  document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&root.classList.contains('is-presenting'))setPresentation(false);
-  if(dialog.open||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,textarea,select,[contenteditable=true]'))return;
+  if(dialog.open||videoDialog.open||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,textarea,select,[contenteditable=true]'))return;
   const direction=['ArrowRight','PageDown'].includes(e.key)?1:['ArrowLeft','PageUp'].includes(e.key)?-1:0;
   if(direction){const next=slides.indexOf(root.dataset.slide)+direction;if(slides[next]){e.preventDefault();location.hash=slides[next];}}
  });

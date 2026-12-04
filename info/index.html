@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261204-journey">
+  <link rel="stylesheet" href="styles.css?v=20261204-completo">
 </head>
 <body>
   <a class="skip" href="#portada">Ir a la presentación</a>
@@ -19,6 +19,7 @@
     <a class="brand" href="#portada" aria-label="BonoAlerta, portada"><img src="assets/logo.png" width="2172" height="724" alt="BonoAlerta"></a>
     <span class="header-caption">Presentación del sistema</span>
     <div class="header-actions">
+      <button id="header-video" class="button video-button" aria-label="Ver el video explicativo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 10 6-10 6Z"/></svg><span>Video</span></button>
       <button id="open-design" class="button design-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10m4 0h2M4 17h2m4 0h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Personalizar</span></button>
       <button id="present" class="button present-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg><span>Presentar</span></button>
     </div>
@@ -143,9 +144,56 @@
         </div>
       </div>
     </section>
+
+    <section id="informacion" class="detail-screen" data-slide-view="informacion" aria-labelledby="information-title" hidden>
+      <div class="detail-heading"><p class="eyebrow"><span></span>LA INFORMACIÓN, EN CONTEXTO</p><h2 id="information-title">Una vista para hoy.<br><em>Un historial para decidir.</em></h2><p>Del panorama de la cartera al detalle de cada expediente.</p></div>
+      <div class="information-layout">
+        <div class="information-menu" role="tablist" aria-label="Vistas de la plataforma" aria-orientation="vertical">
+          <button role="tab" id="view-tab-resumen" aria-controls="view-resumen" aria-selected="true" data-view="resumen"><strong>Resumen del día</strong><span>Consultas, cambios y actividad reciente.</span></button>
+          <button role="tab" id="view-tab-expedientes" aria-controls="view-expedientes" aria-selected="false" data-view="expedientes" tabindex="-1"><strong>Expedientes</strong><span>Buscá, filtrá y revisá cada caso.</span></button>
+          <button role="tab" id="view-tab-reportes" aria-controls="view-reportes" aria-selected="false" data-view="reportes" tabindex="-1"><strong>Reportes y alertas</strong><span>Cobertura, estados y pendientes de atención.</span></button>
+        </div>
+        <div class="screen-gallery">
+          <div class="gallery-bar"><span>BonoAlerta · Ejemplo de uso</span><span>PLATAFORMA</span></div>
+          <div id="view-resumen" role="tabpanel" aria-labelledby="view-tab-resumen" class="gallery-panel"><img src="assets/panel-resumen.png" width="1366" height="860" alt="Resumen de ejemplo con indicadores del día, actividad y cobertura mensual"><p>Una lectura rápida de los resultados guardados y la actividad de tu cartera.</p></div>
+          <div id="view-expedientes" role="tabpanel" aria-labelledby="view-tab-expedientes" class="gallery-panel" hidden><img src="assets/panel-expedientes.png" width="1366" height="860" alt="Lista de expedientes de ejemplo con búsqueda, filtros y estados consultados"><p>El estado y la fecha de consulta acompañan cada expediente.</p></div>
+          <div id="view-reportes" role="tabpanel" aria-labelledby="view-tab-reportes" class="gallery-panel" hidden><img src="assets/panel-reportes.png" width="1366" height="860" alt="Vista de reportes de ejemplo para revisar cobertura y atención de la cartera"><p>Los reportes reúnen la información disponible para orientar el seguimiento.</p></div>
+        </div>
+      </div>
+    </section>
+    <section id="cambios" class="detail-screen" data-slide-view="cambios" aria-labelledby="changes-title" hidden>
+      <div class="detail-heading"><p class="eyebrow"><span></span>DEL RESULTADO AL AVISO</p><h2 id="changes-title">Reconocer un cambio.<br><em>Conservar su contexto.</em></h2><p>Un ejemplo de cómo se compara una consulta con el resultado anterior.</p></div>
+      <div class="change-story">
+        <article class="change-card"><span class="card-kicker">RESULTADO ANTERIOR</span><span class="story-date">Consulta guardada</span><h3>EMITIDO</h3><p>El expediente ya tenía un estado registrado.</p><span class="story-case">Expediente de ejemplo</span></article>
+        <div class="story-connector" aria-hidden="true"><span></span><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg><span></span></div>
+        <article class="change-card new-result"><span class="card-kicker">NUEVA CONSULTA</span><span class="story-date">Actualización observada</span><h3>FORMALIZADO</h3><p>Se incorpora el cambio al historial del expediente.</p><span class="story-case">Resultado guardado</span></article>
+        <article class="story-email"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg><div><span class="card-kicker">NOTIFICACIÓN</span><h3>El cambio llega al correo.</h3><p>El aviso identifica el expediente y los estados agregados o modificados, según la configuración del servicio.</p></div></article>
+      </div>
+      <p class="context-note">Si una lectura falla, se conserva el último resultado guardado. Un aviso automático acompaña el seguimiento; la fuente del estado es BANHVI.</p>
+    </section>
+    <section id="requisitos" class="detail-screen" data-slide-view="requisitos" aria-labelledby="requirements-title" hidden>
+      <div class="detail-heading"><p class="eyebrow"><span></span>PARA UN USO CONTINUO</p><h2 id="requirements-title">El equipo preparado.<br><em>La cartera bien definida.</em></h2><p>Condiciones sencillas para acompañar las consultas de cada día.</p></div>
+      <div class="requirements-layout">
+        <div class="requirements-list">
+          <article><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg><div><h3>Windows e internet</h3><p>Aplicación instalada y motor de consultas configurado en el equipo.</p></div></article>
+          <article><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><div><h3>Una cuenta autorizada</h3><p>Acceso a los expedientes de la empresa según los permisos asignados.</p></div></article>
+          <article><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9m-5-7a9 9 0 1 0 10 0"/></svg><div><h3>Equipo encendido al consultar</h3><p>Mantené la aplicación abierta y evitá la suspensión durante una tanda.</p></div></article>
+          <article><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4ZM4 10h16M10 4v16"/></svg><div><h3>Una lista revisada</h3><p>Validá identificaciones y casos antes de importar. Evitá ejecutar consultas simultáneas desde varios equipos.</p></div></article>
+        </div>
+        <aside class="capacity-card"><span class="card-kicker">CAPACIDAD CONFIGURADA</span><strong>250</strong><h3>expedientes como máximo</h3><p>El límite de la cartera y el máximo por tanda local son de 250 expedientes.</p><div>La duración y los resultados dependen de internet y de la disponibilidad del sitio de BANHVI. Si una tanda queda incompleta, se revisa su actividad antes de continuar.</div></aside>
+      </div>
+    </section>
+    <section id="alcance" class="detail-screen" data-slide-view="alcance" aria-labelledby="scope-title" hidden>
+      <div class="detail-heading"><p class="eyebrow"><span></span>ALCANCE Y EVOLUCIÓN</p><h2 id="scope-title">El funcionamiento actual.<br><em>Una integración por construir.</em></h2><p>La consulta actual y una posible conexión institucional tienen mecanismos distintos.</p></div>
+      <div class="integration-grid">
+        <article class="integration-card"><span class="integration-label">HOY · IMPLEMENTADO</span><h3>Consulta del sitio web</h3><div class="integration-flow"><span>Aplicación Windows</span><i></i><span>Navegador automatizado</span><i></i><span>Sitio web BANHVI</span></div><p>El motor lee los estados disponibles, compara resultados y guarda el seguimiento en BonoAlerta.</p><small>Depende de la disponibilidad y estructura del sitio consultado.</small></article>
+        <article class="integration-card proposed"><span class="integration-label">A FUTURO · PROPUESTA</span><h3>API REST autorizada</h3><div class="integration-flow"><span>BonoAlerta</span><i></i><span>API con autenticación</span><i></i><span>Datos autorizados BANHVI</span></div><p>Una conexión de lectura permitiría intercambiar datos con permisos, campos y frecuencia acordados.</p><small>Requiere coordinación, autorización y desarrollo conjunto. No está implementada.</small></article>
+      </div>
+      <div class="closing-line"><img src="assets/logo.png" width="2172" height="724" alt="BonoAlerta"><p>Una vista clara de tu cartera y de sus cambios.</p><button class="button present-button" id="open-video">Ver el recorrido en video</button></div>
+    </section>
   </main>
 
-  <footer class="site-footer"><span class="footer-subject">BonoAlerta <span>/</span> Presentación explicativa</span><nav class="slide-navigation" aria-label="Secciones de la presentación"><a href="#portada" data-slide-target="portada" aria-current="page">Portada</a><a href="#necesidad" data-slide-target="necesidad">La necesidad</a><a href="#funciones" data-slide-target="funciones">Funciones</a><a href="#uso" data-slide-target="uso">Uso diario</a></nav></footer>
+  <footer class="site-footer"><span class="footer-subject">BonoAlerta <span>/</span> Presentación explicativa</span><nav class="slide-navigation" aria-label="Secciones de la presentación"><button id="previous-slide" class="slide-step" aria-label="Pantalla anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button><select id="slide-picker" aria-label="Pantalla de la presentación"><option value="portada">1 / 8 · Portada</option><option value="necesidad">2 / 8 · La necesidad</option><option value="funciones">3 / 8 · Funciones</option><option value="uso">4 / 8 · Uso diario</option><option value="informacion">5 / 8 · Información</option><option value="cambios">6 / 8 · Un cambio</option><option value="requisitos">7 / 8 · Requisitos</option><option value="alcance">8 / 8 · Alcance</option></select><button id="next-slide" class="slide-step" aria-label="Pantalla siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button></nav></footer>
   <img class="brand-watermark" src="assets/logo.png" width="2172" height="724" alt="" aria-hidden="true">
 
   <button id="exit-presentation" class="button exit-presentation" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>Salir de presentación</button>
@@ -165,6 +213,7 @@
     <p class="saved-note" id="design-status" role="status">Los cambios se guardan en este navegador.</p>
     <div class="panel-footer"><button id="reset-design" class="reset-button">Restablecer</button><button id="finish-design" class="button present-button">Listo</button></div>
   </dialog>
-  <script src="app.js?v=20261204-journey"></script>
+  <dialog id="video-dialog" aria-labelledby="video-title"><div class="video-heading"><h2 id="video-title">BonoAlerta en acción</h2><button id="close-video" class="icon-button" aria-label="Cerrar video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><video id="explainer-video" controls preload="none" poster="assets/video-portada.jpg" playsinline><source src="assets/BonoAlerta-recorrido.mp4" type="video/mp4"><track kind="captions" src="assets/BonoAlerta-recorrido.vtt" srclang="es" label="Español" default></video><p>Recorrido narrado del sistema con expedientes de ejemplo. <a href="assets/BonoAlerta-recorrido.mp4" download>Descargar video</a></p></dialog>
+  <script src="app.js?v=20261204-completo"></script>
 </body>
 </html>
