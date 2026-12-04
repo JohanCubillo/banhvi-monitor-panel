@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261204-functions">
+  <link rel="stylesheet" href="styles.css?v=20261204-journey">
 </head>
 <body>
   <a class="skip" href="#portada">Ir a la presentación</a>
@@ -116,9 +116,36 @@
         </div>
       </div>
     </section>
+    <section id="uso" class="journey-screen" data-slide-view="uso" aria-labelledby="journey-title" hidden>
+      <div class="journey-heading"><p class="eyebrow"><span></span>CÓMO SE UTILIZA</p><h2 id="journey-title">Un recorrido sencillo.<br><em>Del acceso al resultado.</em></h2><p class="journey-description">Seleccioná un paso para conocer el uso diario de BonoAlerta.</p></div>
+      <div class="journey-tabs" role="tablist" aria-label="Pasos para utilizar BonoAlerta">
+        <button id="journey-tab-abrir" type="button" role="tab" aria-selected="true" aria-controls="journey-panel-abrir" data-journey="abrir"><span class="journey-number">1</span><span><strong>Abrir</strong><small>Aplicación de Windows</small></span></button>
+        <button id="journey-tab-ingresar" type="button" role="tab" aria-selected="false" aria-controls="journey-panel-ingresar" data-journey="ingresar" tabindex="-1"><span class="journey-number">2</span><span><strong>Ingresar</strong><small>Cuenta autorizada</small></span></button>
+        <button id="journey-tab-consultar" type="button" role="tab" aria-selected="false" aria-controls="journey-panel-consultar" data-journey="consultar" tabindex="-1"><span class="journey-number">3</span><span><strong>Consultar</strong><small>Uno o la lista activa</small></span></button>
+        <button id="journey-tab-revisar" type="button" role="tab" aria-selected="false" aria-controls="journey-panel-revisar" data-journey="revisar" tabindex="-1"><span class="journey-number">4</span><span><strong>Revisar</strong><small>Actividad y resultados</small></span></button>
+      </div>
+      <div class="journey-stage">
+        <div id="journey-panel-abrir" class="journey-panel" role="tabpanel" aria-labelledby="journey-tab-abrir" tabindex="0">
+          <div class="journey-copy"><span class="preview-label">EL PUNTO DE PARTIDA</span><h3>Abrí BonoAlerta<br>en tu computadora.</h3><p>Usá la aplicación en el equipo configurado. Mantené la computadora encendida y con internet mientras se realizan las consultas.</p><div class="journey-hint"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>No hace falta abrir CMD.</div></div>
+          <div class="journey-visual" aria-hidden="true"><div class="app-launch-preview"><div class="launch-topline"><span></span><span></span><span></span></div><div class="launch-app"><img src="assets/icon.png" width="512" height="512" alt=""><strong>BonoAlerta</strong><small>Aplicación para Windows</small></div><div class="launch-filename">BonoAlerta.exe</div></div></div>
+        </div>
+        <div id="journey-panel-ingresar" class="journey-panel" role="tabpanel" aria-labelledby="journey-tab-ingresar" tabindex="0" hidden>
+          <div class="journey-copy"><span class="preview-label">ACCESO A LA PLATAFORMA</span><h3>Ingresá con tu<br>cuenta autorizada.</h3><p>Utilizá el correo y la contraseña asignados a tu acceso. La plataforma muestra la empresa y los expedientes disponibles para tu usuario.</p><div class="journey-hint"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Acceso según los permisos de tu cuenta.</div></div>
+          <div class="journey-visual" aria-hidden="true"><div class="login-preview"><img src="assets/logo.png" width="2172" height="724" alt=""><span>Correo autorizado</span><div class="login-field">tu cuenta de empresa</div><span>Contraseña</span><div class="login-field password-dots">••••••••••</div><div class="login-preview-button">Ingresar</div></div></div>
+        </div>
+        <div id="journey-panel-consultar" class="journey-panel" role="tabpanel" aria-labelledby="journey-tab-consultar" tabindex="0" hidden>
+          <div class="journey-copy"><span class="preview-label">CONSULTA A BANHVI</span><h3>Elegí qué<br>querés consultar.</h3><p>Dentro de un expediente usá <strong>Consultar BANHVI</strong>. Para revisar la cartera, elegí <strong>Consultar activos</strong> en el menú lateral de la aplicación.</p><div class="journey-hint"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg>La consulta comienza cuando la solicitás.</div></div>
+          <div class="journey-visual" aria-hidden="true"><div class="query-options-preview"><div><span class="query-option-icon"><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5ZM8 8h8m-8 4h8m-8 4h4"/></svg></span><strong>Un expediente</strong><small>Revisar un caso puntual</small><span class="query-choice">Consultar BANHVI</span></div><div><span class="query-option-icon"><svg viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v11H3ZM3 7V4h7l2 3"/></svg></span><strong>Lista activa</strong><small>Revisar la cartera en seguimiento</small><span class="query-choice">Consultar activos</span></div></div></div>
+        </div>
+        <div id="journey-panel-revisar" class="journey-panel" role="tabpanel" aria-labelledby="journey-tab-revisar" tabindex="0" hidden>
+          <div class="journey-copy"><span class="preview-label">DEL AVANCE AL RESULTADO</span><h3>Revisá la actividad<br>y actualizá el panel.</h3><p>En <strong>Ver actividad</strong> seguí el avance de las consultas. Al finalizar, actualizá el panel para visualizar los resultados guardados y los cambios registrados.</p><div class="journey-hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6v5h-5m4-1a8 8 0 1 0 1 6"/></svg>Actualizar el panel muestra los datos guardados.</div></div>
+          <div class="journey-visual" aria-hidden="true"><div class="activity-preview"><div class="activity-preview-title"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Actividad del equipo</div><div class="activity-preview-row"><span>Expediente de ejemplo</span><strong>Guardada</strong></div><div class="activity-preview-track"><span></span></div><p>Resultado registrado</p><div class="activity-preview-bottom"><svg viewBox="0 0 24 24"><path d="M20 6v5h-5m4-1a8 8 0 1 0 1 6"/></svg><span>Actualizar el panel</span></div></div></div>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <footer class="site-footer"><span class="footer-subject">BonoAlerta <span>/</span> Presentación explicativa</span><nav class="slide-navigation" aria-label="Secciones de la presentación"><a href="#portada" data-slide-target="portada" aria-current="page">Portada</a><a href="#necesidad" data-slide-target="necesidad">La necesidad</a><a href="#funciones" data-slide-target="funciones">Funciones</a></nav></footer>
+  <footer class="site-footer"><span class="footer-subject">BonoAlerta <span>/</span> Presentación explicativa</span><nav class="slide-navigation" aria-label="Secciones de la presentación"><a href="#portada" data-slide-target="portada" aria-current="page">Portada</a><a href="#necesidad" data-slide-target="necesidad">La necesidad</a><a href="#funciones" data-slide-target="funciones">Funciones</a><a href="#uso" data-slide-target="uso">Uso diario</a></nav></footer>
   <img class="brand-watermark" src="assets/logo.png" width="2172" height="724" alt="" aria-hidden="true">
 
   <button id="exit-presentation" class="button exit-presentation" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>Salir de presentación</button>
@@ -138,6 +165,6 @@
     <p class="saved-note" id="design-status" role="status">Los cambios se guardan en este navegador.</p>
     <div class="panel-footer"><button id="reset-design" class="reset-button">Restablecer</button><button id="finish-design" class="button present-button">Listo</button></div>
   </dialog>
-  <script src="app.js?v=20261204-functions"></script>
+  <script src="app.js?v=20261204-journey"></script>
 </body>
 </html>

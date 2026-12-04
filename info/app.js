@@ -17,12 +17,12 @@
  document.querySelectorAll('[data-template-choice]').forEach(b=>b.addEventListener('click',()=>apply({template:b.dataset.templateChoice,palette:root.dataset.palette})));
  document.querySelectorAll('[data-palette-choice]').forEach(b=>b.addEventListener('click',()=>apply({template:root.dataset.template,palette:b.dataset.paletteChoice})));
  document.querySelector('#reset-design').addEventListener('click',()=>apply({}));
- const slides=['portada','necesidad','funciones'];
+ const slides=['portada','necesidad','funciones','uso'];
  function showSlide(){
   const requested=location.hash.slice(1),slide=slides.includes(requested)?requested:'portada';
   document.querySelectorAll('[data-slide-view]').forEach(section=>{section.hidden=section.dataset.slideView!==slide;});
   document.querySelectorAll('[data-slide-target]').forEach(link=>{if(link.dataset.slideTarget===slide)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});
-  root.dataset.slide=slide;document.title='BonoAlerta | '+({portada:'Presentación del sistema',necesidad:'La necesidad que resuelve',funciones:'Qué permite hacer'}[slide]);
+  root.dataset.slide=slide;document.title='BonoAlerta | '+({portada:'Presentación del sistema',necesidad:'La necesidad que resuelve',funciones:'Qué permite hacer',uso:'Cómo se utiliza'}[slide]);
   window.scrollTo({top:0,behavior:'instant'});
  }
  window.addEventListener('hashchange',showSlide);showSlide();
@@ -36,6 +36,18 @@
   tab.addEventListener('keydown',e=>{
    let next;if(e.key==='ArrowDown')next=(index+1)%functionTabs.length;else if(e.key==='ArrowUp')next=(index-1+functionTabs.length)%functionTabs.length;else if(e.key==='Home')next=0;else if(e.key==='End')next=functionTabs.length-1;else return;
    e.preventDefault();e.stopPropagation();selectFunction(functionTabs[next],true);
+  });
+ });
+ const journeyTabs=[...document.querySelectorAll('[data-journey]')];
+ function selectJourney(tab,focus=false){
+  journeyTabs.forEach(button=>{const active=button===tab;button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;document.querySelector('#'+button.getAttribute('aria-controls')).hidden=!active;});
+  if(focus)tab.focus();
+ }
+ journeyTabs.forEach((tab,index)=>{
+  tab.addEventListener('click',()=>selectJourney(tab));
+  tab.addEventListener('keydown',e=>{
+   let next;if(e.key==='ArrowRight')next=(index+1)%journeyTabs.length;else if(e.key==='ArrowLeft')next=(index-1+journeyTabs.length)%journeyTabs.length;else if(e.key==='Home')next=0;else if(e.key==='End')next=journeyTabs.length-1;else return;
+   e.preventDefault();e.stopPropagation();selectJourney(journeyTabs[next],true);
   });
  });
  const exit=document.querySelector('#exit-presentation');
