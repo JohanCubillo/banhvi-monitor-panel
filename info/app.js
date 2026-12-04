@@ -17,15 +17,27 @@
  document.querySelectorAll('[data-template-choice]').forEach(b=>b.addEventListener('click',()=>apply({template:b.dataset.templateChoice,palette:root.dataset.palette})));
  document.querySelectorAll('[data-palette-choice]').forEach(b=>b.addEventListener('click',()=>apply({template:root.dataset.template,palette:b.dataset.paletteChoice})));
  document.querySelector('#reset-design').addEventListener('click',()=>apply({}));
- const slides=['portada','necesidad'];
+ const slides=['portada','necesidad','funciones'];
  function showSlide(){
   const requested=location.hash.slice(1),slide=slides.includes(requested)?requested:'portada';
   document.querySelectorAll('[data-slide-view]').forEach(section=>{section.hidden=section.dataset.slideView!==slide;});
   document.querySelectorAll('[data-slide-target]').forEach(link=>{if(link.dataset.slideTarget===slide)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});
-  root.dataset.slide=slide;document.title='BonoAlerta | '+(slide==='portada'?'Presentación del sistema':'La necesidad que resuelve');
+  root.dataset.slide=slide;document.title='BonoAlerta | '+({portada:'Presentación del sistema',necesidad:'La necesidad que resuelve',funciones:'Qué permite hacer'}[slide]);
   window.scrollTo({top:0,behavior:'instant'});
  }
  window.addEventListener('hashchange',showSlide);showSlide();
+ const functionTabs=[...document.querySelectorAll('[data-function]')];
+ function selectFunction(tab,focus=false){
+  functionTabs.forEach(button=>{const active=button===tab;button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;document.querySelector('#'+button.getAttribute('aria-controls')).hidden=!active;});
+  if(focus)tab.focus();
+ }
+ functionTabs.forEach((tab,index)=>{
+  tab.addEventListener('click',()=>selectFunction(tab));
+  tab.addEventListener('keydown',e=>{
+   let next;if(e.key==='ArrowDown')next=(index+1)%functionTabs.length;else if(e.key==='ArrowUp')next=(index-1+functionTabs.length)%functionTabs.length;else if(e.key==='Home')next=0;else if(e.key==='End')next=functionTabs.length-1;else return;
+   e.preventDefault();e.stopPropagation();selectFunction(functionTabs[next],true);
+  });
+ });
  const exit=document.querySelector('#exit-presentation');
  async function setPresentation(active){
   if(dialog.open)dialog.close();root.classList.toggle('is-presenting',active);exit.hidden=!active;
