@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="operations-reports.css?v=20261107-filters1">
   <link rel="stylesheet" href="workbook-import.css?v=20261203-template">
   <link rel="stylesheet" href="platform-admin.css?v=20261029">
-  <link rel="stylesheet" href="admin-layout.css?v=20261112-monitor1">
+  <link rel="stylesheet" href="admin-layout.css?v=20261203-header">
 </head>
 <body>
   <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
@@ -112,13 +112,14 @@
           <small id="organization-plan">Panel de seguimiento</small>
         </div>
         <img class="brand-logo header-logo" src="assets/bonoalerta-logo-v1.png" alt="BonoAlerta" width="2172" height="724" decoding="async">
-        <div class="top-actions">
+        <div class="top-actions" aria-label="Herramientas del panel">
           <span id="sync-status" class="sync" role="status"><i></i> Datos del panel</span>
           <button id="refresh-btn" type="button" class="header-action" aria-label="Actualizar" title="Actualizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4v5h-5m4.3 0a8 8 0 1 0 .7 5"/></svg></button>
           <button id="theme-btn" type="button" class="header-action" aria-label="Modo oscuro" title="Activar modo oscuro" aria-pressed="false">
             <svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13.3A9 9 0 1 1 10.7 3.1a7.1 7.1 0 0 0 10.2 10.2Z"/></svg>
             <svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
           </button>
+          <span class="header-actions-divider" aria-hidden="true"></span>
           <button id="logout-btn" type="button" class="header-action" aria-label="Salir" title="Salir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5m-1-8h12m-4-4 4 4-4 4"/></svg></button>
         </div>
       </header>
@@ -314,6 +315,6 @@
   <script src="report-analytics.js?v=20261104-1"></script>
   <script src="operations-reports.js?v=20261111-followup2"></script>
   <script src="platform-admin.js?v=20261029-2"></script>
-  <script src="app.js?v=20261203-template"></script>
+  <script src="app.js?v=20261203-header"></script>
 </body>
 </html>

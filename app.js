@@ -773,7 +773,12 @@ async function selectOrganization(id){
   clearCompanyData();currentOrganization=org;currentMembership=isPlatformAdmin?{organization_id:id,role:'owner',display_name:'Johan',active:true}:member;
   localStorage.setItem('bonoalerta-current-organization',id);$('#organization-picker').value=id;
   const manager=['owner','admin'].includes(currentMembership.role);
-  $('#organization-name').textContent=org.name;$('#organization-plan').textContent=`${isPlatformAdmin?'Superadministrador · ':''}Plan ${org.plan} · ${isPlatformAdmin?'Acceso global':currentMembership.role} · hasta ${org.max_cases} expedientes`;
+  $('#organization-name').textContent=org.name;
+  const accessLabel=isPlatformAdmin?'Superadministrador':({owner:'Propietario',admin:'Administrador',agent:'Gestor',viewer:'Consulta'}[currentMembership.role]||'Usuario');
+  $('#organization-plan').replaceChildren(document.createTextNode(accessLabel));
+  const headerCapacity=document.createElement('span');headerCapacity.className='header-capacity';headerCapacity.textContent=` · ${org.max_cases} expedientes`;
+  $('#organization-plan').append(headerCapacity);
+  $('.header-company').title=`${org.name} · ${accessLabel} · Plan ${org.plan} · Hasta ${org.max_cases} expedientes`;
   $('#user-greeting').textContent=`Buenos días, ${currentMembership.display_name}`;
   $('#export-btn').classList.toggle('hidden',!manager);$('#import-btn').classList.toggle('hidden',!manager);$('#open-add').classList.toggle('hidden',!canEditCases());
   if(!['summary','cases','reports','platform'].includes(currentAdminView))currentAdminView='summary';await openAdminView(currentAdminView);await loadData();
