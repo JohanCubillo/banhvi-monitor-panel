@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261204-sections">
 </head>
 <body>
   <a class="skip" href="#portada">Ir a la presentación</a>
@@ -24,8 +24,8 @@
     </div>
   </header>
 
-  <main id="portada">
-    <section class="hero" aria-labelledby="cover-title">
+  <main id="presentation">
+    <section id="portada" class="hero" data-slide-view="portada" aria-labelledby="cover-title">
       <div class="hero-copy">
         <p class="eyebrow"><span></span>SEGUIMIENTO DE EXPEDIENTES DE VIVIENDA</p>
         <h1 id="cover-title">Cada expediente.<br><em>Más claro.</em></h1>
@@ -52,7 +52,6 @@
           </div>
         </div>
         <div class="notification-card" aria-hidden="true"><span class="notification-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></span><div><span>Un cambio, una notificación.</span><small>Seguimiento que llega a tu correo</small></div><svg class="notification-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></div>
-        <p class="visual-caption">Vista ilustrativa del sistema. Sin datos personales.</p>
       </div>
 
       <div class="institutional-flow" aria-label="Organización, consulta y seguimiento">
@@ -61,14 +60,37 @@
         <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v12H5ZM5 7l7 6 7-6"/></svg><h2>Dar seguimiento</h2><p>Los cambios y avisos registrados.</p></div>
       </div>
     </section>
+    <section id="necesidad" class="need-screen" data-slide-view="necesidad" aria-labelledby="need-title" hidden>
+      <div class="need-heading"><p class="eyebrow"><span></span>LA NECESIDAD QUE RESUELVE</p><h2 id="need-title">Más expedientes.<br><em>Más información por revisar.</em></h2><p class="need-description">Mantener una cartera al día requiere reunir información, revisar estados y reconocer qué cambió en cada trámite.</p></div>
+      <div class="need-layout">
+        <div class="need-points">
+          <article><span class="need-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6v5h-5m4-1a8 8 0 1 0 1 6"/></svg></span><div><h3>Revisiones repetidas</h3><p>Volver a buscar cada expediente para conocer su estado.</p></div></article>
+          <article><span class="need-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v7h7V3ZM14 4h7v7h-7ZM7 15h10v6H7Z"/></svg></span><div><h3>Información dispersa</h3><p>Cruzar planillas, notas y consultas en distintos lugares.</p></div></article>
+          <article><span class="need-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v13H9l-4 4ZM9 8h6m-6 4h4"/></svg></span><div><h3>Cambios difíciles de seguir</h3><p>Comparar resultados y avisar a las personas responsables.</p></div></article>
+          <p class="need-takeaway">La necesidad: una vista clara de la cartera y de sus cambios.</p>
+        </div>
+        <div class="need-diagram" aria-label="Planillas, consultas y correos deben reunirse para reconocer los cambios">
+          <p class="diagram-label">LA INFORMACIÓN ESTÁ EN VARIOS LUGARES</p>
+          <div class="source-papers" aria-hidden="true">
+            <div class="source-paper"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M10 9v12M4 15h16"/></svg><strong>Planilla</strong><span>Datos del caso</span><i></i><i></i><i></i></div>
+            <div class="source-paper"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg><strong>Consulta</strong><span>Estado del trámite</span><i></i><i></i><i></i></div>
+            <div class="source-paper"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg><strong>Correo</strong><span>Avisos y notas</span><i></i><i></i><i></i></div>
+          </div>
+          <div class="review-connector" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="review-step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v16H4ZM15 4h5v16h-5M7 8h1m-1 4h1m-1 4h1m9-8h1m-1 4h1m-1 4h1"/></svg>Reunir, revisar y comparar</div>
+          <p class="diagram-question">¿Qué cambió y quién<br>necesita saberlo?</p>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <footer class="site-footer"><span class="footer-subject">BonoAlerta <span>/</span> Presentación explicativa</span><div class="section-label"><span class="section-mark"></span>Portada</div></footer>
+  <footer class="site-footer"><span class="footer-subject">BonoAlerta <span>/</span> Presentación explicativa</span><nav class="slide-navigation" aria-label="Secciones de la presentación"><a href="#portada" data-slide-target="portada" aria-current="page">Portada</a><a href="#necesidad" data-slide-target="necesidad">La necesidad</a></nav></footer>
+  <img class="brand-watermark" src="assets/logo.png" width="2172" height="724" alt="" aria-hidden="true">
 
   <button id="exit-presentation" class="button exit-presentation" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>Salir de presentación</button>
   <dialog id="design-panel" aria-labelledby="design-title">
     <div class="panel-head"><div><p class="panel-eyebrow">APARIENCIA</p><h2 id="design-title">Hagámosla tuya.</h2></div><button id="close-design" class="icon-button" aria-label="Cerrar personalización"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
-    <p class="panel-intro">Probá la composición y los colores de la portada.</p>
+    <p class="panel-intro">Probá la composición y los colores de la presentación.</p>
     <fieldset><legend>Plantilla</legend><div class="template-options">
       <button class="template-option" data-template-choice="editorial" aria-pressed="true"><span class="layout-thumb thumb-editorial" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>Editorial</strong><small>Mensaje al frente, producto al lado.</small></span><span class="choice-check" aria-hidden="true">✓</span></button>
       <button class="template-option" data-template-choice="producto" aria-pressed="false"><span class="layout-thumb thumb-producto" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>Producto</strong><small>La plataforma es protagonista.</small></span><span class="choice-check" aria-hidden="true">✓</span></button>
@@ -82,6 +104,6 @@
     <p class="saved-note" id="design-status" role="status">Los cambios se guardan en este navegador.</p>
     <div class="panel-footer"><button id="reset-design" class="reset-button">Restablecer</button><button id="finish-design" class="button present-button">Listo</button></div>
   </dialog>
-  <script src="app.js"></script>
+  <script src="app.js?v=20261204-sections"></script>
 </body>
 </html>

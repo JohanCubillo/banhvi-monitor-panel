@@ -17,6 +17,15 @@
  document.querySelectorAll('[data-template-choice]').forEach(b=>b.addEventListener('click',()=>apply({template:b.dataset.templateChoice,palette:root.dataset.palette})));
  document.querySelectorAll('[data-palette-choice]').forEach(b=>b.addEventListener('click',()=>apply({template:root.dataset.template,palette:b.dataset.paletteChoice})));
  document.querySelector('#reset-design').addEventListener('click',()=>apply({}));
+ const slides=['portada','necesidad'];
+ function showSlide(){
+  const requested=location.hash.slice(1),slide=slides.includes(requested)?requested:'portada';
+  document.querySelectorAll('[data-slide-view]').forEach(section=>{section.hidden=section.dataset.slideView!==slide;});
+  document.querySelectorAll('[data-slide-target]').forEach(link=>{if(link.dataset.slideTarget===slide)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});
+  root.dataset.slide=slide;document.title='BonoAlerta | '+(slide==='portada'?'Presentación del sistema':'La necesidad que resuelve');
+  window.scrollTo({top:0,behavior:'instant'});
+ }
+ window.addEventListener('hashchange',showSlide);showSlide();
  const exit=document.querySelector('#exit-presentation');
  async function setPresentation(active){
   if(dialog.open)dialog.close();root.classList.toggle('is-presenting',active);exit.hidden=!active;
@@ -24,6 +33,11 @@
   else if(document.fullscreenElement){try{await document.exitFullscreen();}catch{}}
  }
  document.querySelector('#present').addEventListener('click',()=>setPresentation(true));exit.addEventListener('click',()=>setPresentation(false));
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('is-presenting'))setPresentation(false);});
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&root.classList.contains('is-presenting'))setPresentation(false);
+  if(dialog.open||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,textarea,select,[contenteditable=true]'))return;
+  const direction=['ArrowRight','PageDown'].includes(e.key)?1:['ArrowLeft','PageUp'].includes(e.key)?-1:0;
+  if(direction){const next=slides.indexOf(root.dataset.slide)+direction;if(slides[next]){e.preventDefault();location.hash=slides[next];}}
+ });
  document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&root.classList.contains('is-presenting')){root.classList.remove('is-presenting');exit.hidden=true;}});
 })();
