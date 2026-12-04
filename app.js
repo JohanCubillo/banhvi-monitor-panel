@@ -49,6 +49,7 @@ const canEditCases = () => ['owner','admin','agent'].includes(currentMembership?
 const caseManager = BonoManagement.mount({container:'#integral-case-management',client,getContext:()=>({organization:currentOrganization,membership:currentMembership,intakeAvailable}),onSaved:async()=>{await loadData();const watch=watches.find(w=>w.id===currentWatchId);if(watch)$('#internal-deadline').innerHTML=formalizationHtml(watch);},toast});
 const operationsReports = BonoReports.mount({container:'#operations-reports',getData:()=>({organizationId:currentOrganization?.id,watches,profiles:caseProfiles,events,documents,tasks}),onOpen:id=>openDetail(id),canExport:()=>['owner','admin'].includes(currentMembership?.role),toast});
 const platformManager = BonoPlatform.mount({container:'#platform-admin',client,getContext:()=>({isPlatformAdmin,currentOrganization}),onChanged:async()=>{if(sessionUser)await showSession({user:sessionUser});},toast});
+const privacyManager=BonoPrivacy.mount({container:'#privacy-management',client,getContext:()=>({organization:currentOrganization,membership:currentMembership,user:sessionUser}),toast,onChanged:async()=>loadData(),onOpen:id=>openDetail(id)});
 const workbookImporter=BonoImport.mount({client,getContext:()=>({organization:currentOrganization,membership:currentMembership,userId:sessionUser?.id,watches,usedCases:storedCaseCount,intakeAvailable}),onImported:async()=>loadData(),toast});
 
 const needsCaseReview=watch=>watch.last_error==='CASE_SELECTION_REQUIRED';
@@ -310,6 +311,7 @@ function renderCompliance(){
   $('#metric-consents').textContent=consents.filter(c=>!c.withdrawn_at).length;
   $('#metric-privacy-requests').textContent=privacyRequests.filter(r=>['received','in_review'].includes(r.status)).length;
   $('#metric-audit').textContent=auditEvents.length;
+  privacyManager.renderRequests(privacyRequests);
   const pending=privacyRequests.filter(r=>['received','in_review'].includes(r.status));
   $('#privacy-request-list').innerHTML=pending.length?pending.map(r=>`<div class="activity"><span class="activity-dot"></span><div><p><strong>${escapeHtml(r.request_type)}</strong> · ${escapeHtml(r.email)}</p><small>${escapeHtml(r.details||'Sin detalle')}</small></div><small>${escapeHtml(formatDate(r.created_at))}</small></div>`).join(''):'<div class="empty">Sin solicitudes pendientes.</div>';
 }
@@ -614,20 +616,41 @@ async function toggleTask(id,done){if(!canEditCases())return;const {error}=await
 async function uploadDocument(event){event.preventDefault();const file=$('#document-file').files[0];if(!file||!currentWatchId)return;if(file.size>10485760){toast('El archivo supera 10 MB');return;}const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_'),path=`${currentWatchId}/${crypto.randomUUID()}-${safe}`;const upload=await client.storage.from('monitor-documents').upload(path,file);if(upload.error){toast('No se pudo subir el documento');return;}const saved=await client.from('monitor_documents').insert({watch_id:currentWatchId,name:file.name,storage_path:path,client_visible:$('#document-visible').checked});if(saved.error){await client.storage.from('monitor-documents').remove([path]);toast('No se pudo registrar el documento');return;}event.target.reset();await loadData();renderCaseManagement();toast('Documento guardado');}
 
 
+let clientPrivacyVersion=null,clientPrivacySlug=null;
+function portalPrivacySlug(){const value=authParams.get('cliente');return verifiedClientCase?.organization_slug||clientPrivacySlug||(value&&value!=='1'?value:null);}
+async function loadClientNotice(slug=portalPrivacySlug()){
+  if(!slug)return null;
+  const {data,error}=await client.rpc('get_public_privacy',{p_org_slug:slug});
+  if(error)throw error;
+  clientPrivacySlug=slug;return data;
+}
 async function searchClientCase(event){
-  event?.preventDefault();const email=$('#client-email').value.trim().toLowerCase(),cedula=$('#client-cedula').value.replace(/\D/g,''),caseNumber=$('#client-case').value.replace(/\D/g,''),message=$('#client-search-message');
+  event?.preventDefault();
+  const email=$('#client-email').value.trim().toLowerCase(),cedula=$('#client-cedula').value.replace(/\D/g,''),caseNumber=$('#client-case').value.replace(/\D/g,''),message=$('#client-search-message');
+  const fail=text=>{message.textContent=text;message.className='message error';};
+  if(!portalPrivacySlug()){fail('Abrí el enlace de seguimiento que te envió tu asesor para identificar a la empresa y su aviso de privacidad.');return;}
+  let notice;
+  try{notice=await loadClientNotice();}catch{fail('No se pudo cargar el aviso de privacidad. Volvé a intentar.');return;}
+  if(!notice){fail('La empresa todavía debe publicar su aviso de privacidad. Contactá a tu asesor.');return;}
+  let pendingConsent;try{pendingConsent=JSON.parse(localStorage.getItem('banhvi-client-pending')||'null');}catch{localStorage.removeItem('banhvi-client-pending');}
+  if((pendingConsent&&(pendingConsent.policyVersion??null)!==notice.version)||(clientPrivacyVersion!==null&&clientPrivacyVersion!==notice.version)){$('#client-consent').checked=false;localStorage.removeItem('banhvi-client-pending');}
+  clientPrivacyVersion=notice.version;
+  if(!$('#client-consent').checked){fail('Revisá y aceptá el aviso vigente para continuar.');return;}
   const {data:{session}}=await client.auth.getSession();
   if(!session){
-    if(!$('#client-consent').checked){message.textContent='Debe aceptar el aviso de privacidad para continuar.';message.className='message error';return;}
-    const pending={email,cedula,caseNumber,consent:true};localStorage.setItem('banhvi-client-pending',JSON.stringify(pending));message.textContent='Enviando enlace de verificación…';message.className='message';
-    const {error}=await client.auth.signInWithOtp({email,options:{emailRedirectTo:BonoAuth.redirectUrl(location,{clientSlug:new URLSearchParams(location.search).get('cliente')||'1'}),shouldCreateUser:true}});
-    if(error){message.textContent=BonoAuth.describeError(error);message.className='message error';return;}
+    const pending={email,cedula,caseNumber,consent:true,policyVersion:notice.version};
+    localStorage.setItem('banhvi-client-pending',JSON.stringify(pending));message.textContent='Enviando enlace de verificación…';message.className='message';
+    const {error}=await client.auth.signInWithOtp({email,options:{emailRedirectTo:BonoAuth.redirectUrl(location,{clientSlug:portalPrivacySlug()}),shouldCreateUser:true}});
+    if(error){fail(BonoAuth.describeError(error));return;}
     message.textContent='Revisá tu correo y abrí el enlace. Después mostraremos únicamente tu expediente.';return;
   }
-  if(session.user.email?.toLowerCase()!==email){await client.auth.signOut();message.textContent='El correo verificado no coincide. Volvé a intentarlo.';message.className='message error';return;}
+  if(session.user.email?.toLowerCase()!==email){await client.auth.signOut();fail('El correo verificado no coincide. Volvé a intentarlo.');return;}
   message.textContent='Consultando…';message.className='message';
-  const portalValue=new URLSearchParams(location.search).get('cliente'),orgSlug=portalValue&&portalValue!=='1'?portalValue:null;const {data,error}=await client.rpc('lookup_client_case',{p_cedula:cedula,p_case_number:caseNumber,p_org_slug:orgSlug});if(error||!data){message.textContent='No encontramos un expediente habilitado para ese correo y esos datos.';message.className='message error';return;}
-  const consentResult=await client.rpc('record_client_consent',{p_watch_id:data.watch_id,p_policy_version:data.policy_version,p_user_agent:navigator.userAgent});if(consentResult.error){message.textContent='No fue posible registrar el consentimiento.';message.className='message error';return;}
+  const {data,error}=await client.rpc('lookup_client_case',{p_cedula:cedula,p_case_number:caseNumber,p_org_slug:portalPrivacySlug()});
+  if(error||!data){fail('No encontramos un expediente habilitado para ese correo y esos datos.');return;}
+  if(data.policy_version!==notice.version){$('#client-consent').checked=false;localStorage.removeItem('banhvi-client-pending');fail('El aviso cambió. Revisá y aceptá la versión vigente.');return;}
+  const consentResult=await client.rpc('record_client_consent',{p_watch_id:data.watch_id,p_policy_version:notice.version,p_user_agent:navigator.userAgent});
+  if(consentResult.error){fail('No fue posible registrar el consentimiento. Revisá la versión vigente y volvé a intentar.');return;}
   verifiedClientCase=data;localStorage.removeItem('banhvi-client-pending');
   const shared=await client.rpc('get_client_case_summary',{p_watch_id:data.watch_id});
   const stageLabel=BonoCase.stages.find(s=>s.id===shared.data?.workflow_stage)?.label;
@@ -640,7 +663,7 @@ async function submitPrivacyRequest(event){
   event.preventDefault();const message=$('#rights-message'),portalValue=new URLSearchParams(location.search).get('cliente'),orgSlug=verifiedClientCase?.organization_slug||(portalValue&&portalValue!=='1'?portalValue:null);
   const {data:{session}}=await client.auth.getSession();if(!session||!orgSlug){message.textContent='Primero verificá tu correo consultando el expediente.';message.className='message error';return;}
   message.textContent='Enviando…';message.className='message';const {error}=await client.rpc('submit_privacy_request',{p_org_slug:orgSlug,p_request_type:$('#rights-type').value,p_details:$('#rights-details').value.trim()});
-  if(error){message.textContent='No fue posible registrar la solicitud.';message.className='message error';return;}message.textContent='Solicitud recibida. Conservá este mensaje como confirmación.';event.target.reset();
+  if(error){message.textContent='No fue posible registrar la solicitud.';message.className='message error';return;}message.textContent=['withdraw_consent','deletion'].includes($('#rights-type').value)?'Solicitud recibida. El seguimiento y el portal de los expedientes vinculados quedaron pausados para revisión de la empresa.':'Solicitud recibida. La empresa revisará y atenderá tu petición.';event.target.reset();
 }
 
 async function loadPlatform(){
@@ -763,7 +786,7 @@ function clearCompanyData(){
   consultationBaselineReady=false;dismissedConsultations='';pendingConsultations='';
   $('#consultation-refresh').classList.add('hidden');
   watchPagination.page=1;watchPagination.pageSize=10;watchPagination.criteria='';activityPagination.page=1;activityPagination.pageSize=10;
-  loadSequence++;storedCaseCount=0;watches=[];events=[];operationalEvents=[];operationalLoadError=false;checkRequests=[];caseChoices=[];notes=[];tasks=[];documents=[];caseProfiles=[];consents=[];privacyRequests=[];auditEvents=[];currentWatchId=null;intakeAvailable=false;workbookImporter.invalidate();
+  loadSequence++;storedCaseCount=0;watches=[];events=[];operationalEvents=[];operationalLoadError=false;checkRequests=[];caseChoices=[];notes=[];tasks=[];documents=[];caseProfiles=[];consents=[];privacyRequests=[];auditEvents=[];currentWatchId=null;intakeAvailable=false;workbookImporter.invalidate();privacyManager.invalidate();
   $('#detail-dialog').close();$('#add-dialog').close();closeClientPreview();caseManager.close();render();
 }
 async function selectOrganization(id){
@@ -781,6 +804,10 @@ async function selectOrganization(id){
   $('.header-company').title=`${org.name} · ${accessLabel} · Plan ${org.plan} · Hasta ${org.max_cases} expedientes`;
   $('#user-greeting').textContent=`Buenos días, ${currentMembership.display_name}`;
   $('#export-btn').classList.toggle('hidden',!manager);$('#import-btn').classList.toggle('hidden',!manager);$('#open-add').classList.toggle('hidden',!canEditCases());
+  const legalOrganizationId=org.id;
+  const termsAccepted=await privacyManager.requireAcceptance();
+  if(currentOrganization?.id!==legalOrganizationId)return;
+  if(!termsAccepted){await client.auth.signOut({scope:'local'});return;}
   if(!['summary','cases','reports','platform'].includes(currentAdminView))currentAdminView='summary';await openAdminView(currentAdminView);await loadData();
 }
 let sessionSequence=0;
@@ -811,6 +838,7 @@ async function showSession(session){
   if(!activationHandled&&activationMode&&activationVerificationAccepted){activationHandled=true;openPasswordDialog(session,'activation');}
 }
 
+$('#company-legal-btn').onclick=()=>privacyManager.openCompanyDocuments();
 $('#login-form').addEventListener('submit',signIn);$('#reset-password-btn').onclick=requestPasswordReset;$('#magic-link-btn').onclick=()=>requestMagicLink(false);$('#activate-access-btn').onclick=()=>requestMagicLink(true);$('#organization-picker').onchange=event=>selectOrganization(event.target.value);$('#password-form').addEventListener('submit',saveNewPassword); $('#add-form').addEventListener('submit',addWatch); $('#open-add').onclick=()=>$('#add-dialog').showModal(); $('#close-add').onclick=$('#cancel-add').onclick=()=>$('#add-dialog').close(); $('#close-detail').onclick=()=>$('#detail-dialog').close(); $('#refresh-btn').onclick=()=>currentAdminView==='platform'?loadPlatform():loadData(); $('#logout-btn').onclick=signOutPanel; $('#search').addEventListener('input',e=>renderWatches(e.target.value));
 $('#accept-consultation-refresh').onclick=()=>loadData();
 $('#defer-consultation-refresh').onclick=()=>{
@@ -906,7 +934,7 @@ if(demoContent){
   };
   document.querySelectorAll('[data-demo-tab]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('[data-demo-tab]').forEach(item=>item.classList.toggle('active',item===button));demoContent.innerHTML=demoViews[button.dataset.demoTab]||demoSummary;}));
 }
-if(clientMode){landingView.classList.add('hidden');loginView.classList.add('hidden');appView.classList.add('hidden');$('#client-public-view').classList.remove('hidden');$('#client-search-form').addEventListener('submit',searchClientCase);$('#open-privacy').onclick=()=>$('#privacy-dialog').showModal();$('#close-privacy').onclick=()=>$('#privacy-dialog').close();$('#open-rights').onclick=()=>$('#rights-dialog').showModal();$('#close-rights').onclick=()=>$('#rights-dialog').close();$('#rights-form').addEventListener('submit',submitPrivacyRequest);$('#client-new-search').onclick=async()=>{$('#client-result').classList.add('hidden');$('#client-search-panel').classList.remove('hidden');$('#client-search-form').reset();verifiedClientCase=null;await client.auth.signOut();};const pending=JSON.parse(localStorage.getItem('banhvi-client-pending')||'null');if(pending){$('#client-email').value=pending.email;$('#client-cedula').value=pending.cedula;$('#client-case').value=pending.caseNumber;$('#client-consent').checked=!!pending.consent;}client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN'&&session&&pending)setTimeout(()=>searchClientCase(),0);});client.auth.getSession().then(({data})=>{if(data.session&&pending)searchClientCase();});}
+if(clientMode){landingView.classList.add('hidden');loginView.classList.add('hidden');appView.classList.add('hidden');$('#client-public-view').classList.remove('hidden');$('#client-search-form').addEventListener('submit',searchClientCase);$('#open-privacy').onclick=async()=>{try{const notice=await privacyManager.openPublicNotice(portalPrivacySlug());if(notice){if(clientPrivacyVersion!==null&&clientPrivacyVersion!==notice.version)$('#client-consent').checked=false;clientPrivacyVersion=notice.version;}else $('#privacy-dialog').showModal();}catch{toast('No se pudo cargar el aviso. Volvé a intentar.');}};$('#close-privacy').onclick=()=>$('#privacy-dialog').close();$('#open-rights').onclick=()=>$('#rights-dialog').showModal();$('#close-rights').onclick=()=>$('#rights-dialog').close();$('#rights-form').addEventListener('submit',submitPrivacyRequest);$('#client-new-search').onclick=async()=>{$('#client-result').classList.add('hidden');$('#client-search-panel').classList.remove('hidden');$('#client-search-form').reset();verifiedClientCase=null;await client.auth.signOut();};const pending=JSON.parse(localStorage.getItem('banhvi-client-pending')||'null');if(pending){$('#client-email').value=pending.email;$('#client-cedula').value=pending.cedula;$('#client-case').value=pending.caseNumber;$('#client-consent').checked=!!pending.consent;}client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN'&&session&&pending)setTimeout(()=>searchClientCase(),0);});client.auth.getSession().then(({data})=>{if(data.session&&pending)searchClientCase();});}
 else if(adminMode){setInterval(checkForConsultationResults,60_000);landingView.classList.add('hidden');loginView.classList.remove('hidden');client.auth.onAuthStateChange((event,session)=>{
   if(event==='PASSWORD_RECOVERY'){passwordRecoveryMode=true;setTimeout(()=>openPasswordDialog(session,'recovery'),0);return;}
   if(activationMode&&event==='SIGNED_IN'&&initialActivation.verifiedCallback){

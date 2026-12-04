@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="workbook-import.css?v=20261203-template">
   <link rel="stylesheet" href="platform-admin.css?v=20261029">
   <link rel="stylesheet" href="admin-layout.css?v=20261203-header">
+  <link rel="stylesheet" href="privacy-manager.css?v=20261204-privacy1">
 </head>
 <body>
   <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
@@ -115,6 +116,7 @@
         <div class="top-actions" aria-label="Herramientas del panel">
           <span id="sync-status" class="sync" role="status"><i></i> Datos del panel</span>
           <button id="refresh-btn" type="button" class="header-action" aria-label="Actualizar" title="Actualizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4v5h-5m4.3 0a8 8 0 1 0 .7 5"/></svg></button>
+          <button id="company-legal-btn" type="button" class="header-action" aria-label="Condiciones y privacidad" title="Condiciones y privacidad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6Zm-4 9 3 3 5-6"/></svg></button>
           <button id="theme-btn" type="button" class="header-action" aria-label="Modo oscuro" title="Activar modo oscuro" aria-pressed="false">
             <svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13.3A9 9 0 1 1 10.7 3.1a7.1 7.1 0 0 0 10.2 10.2Z"/></svg>
             <svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
@@ -203,7 +205,8 @@
         <section id="compliance-panel" class="panel hidden">
           <div class="panel-head"><div><h3>Privacidad y auditoría</h3><p>Consentimientos, solicitudes y movimientos registrados.</p></div></div>
           <div class="compliance-metrics"><article><strong id="metric-consents">0</strong><span>consentimientos</span></article><article><strong id="metric-privacy-requests">0</strong><span>solicitudes pendientes</span></article><article><strong id="metric-audit">0</strong><span>acciones auditadas</span></article></div>
-          <div id="privacy-request-list" class="activity-list"><div class="empty">Sin solicitudes pendientes.</div></div>
+          <div id="privacy-management"></div>
+          <div id="privacy-request-list" class="activity-list" hidden><div class="empty">Sin solicitudes pendientes.</div></div>
         </section>
         </div>
         <section id="platform-monitor" class="panel hidden" aria-label="Estado del monitor">
@@ -315,6 +318,7 @@
   <script src="report-analytics.js?v=20261104-1"></script>
   <script src="operations-reports.js?v=20261111-followup2"></script>
   <script src="platform-admin.js?v=20261029-2"></script>
-  <script src="app.js?v=20261203-header"></script>
+  <script src="privacy-manager.js?v=20261204-privacy1"></script>
+  <script src="app.js?v=20261204-privacy1"></script>
 </body>
 </html>

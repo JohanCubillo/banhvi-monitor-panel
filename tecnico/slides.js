@@ -1,6 +1,6 @@
 (()=>{
  'use strict';
- const ORIGIN='https://vhdygrooeipxibnpofxf.supabase.co',KEY='sb_publishable_I4uK-zm16tOepB_N2TzXqg_WlVd22QB',DOC='banhvi-technical-slides-v1';
+ const ORIGIN='https://vhdygrooeipxibnpofxf.supabase.co',KEY='sb_publishable_I4uK-zm16tOepB_N2TzXqg_WlVd22QB',DOC='banhvi-technical-slides-v2';
  const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  let client,documentData=null,epoch=0,busy=false,checking=false,lastCheck=0,stepIndex=0;
  const message=text=>$('#access-message').textContent=text;
@@ -9,6 +9,9 @@
  const table=rows=>`<table class="state-table"><thead><tr>${rows[0].map(v=>`<th scope="col">${esc(v)}</th>`).join('')}</tr></thead><tbody>${rows.slice(1).map(row=>`<tr>${row.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
  function visual(s){
   switch(s.layout){
+   case'channels':return`<div class="channel-grid">${s.routes.map(route=>`<section class="channel-card">${icon(route.kind)}<h2>${esc(route.label)}</h2><div class="channel-steps">${route.steps.map(step=>`<div>${esc(step)}</div>`).join('')}</div><p>${esc(route.foot)}</p></section>`).join('')}</div><div class="shared-result">${icon('data')}<span>${esc(s.shared)}</span></div>`;
+   case'lifecycle':return`<div class="gates data-lifecycle">${s.nodes.map(([kind,title,detail])=>`<div class="gate">${icon(kind)}<strong>${esc(title)}</strong><small>${esc(detail)}</small></div>`).join('')}</div><div class="handling-facts">${s.facts.map(([title,detail])=>`<p><strong>${esc(title)}</strong><span>${esc(detail)}</span></p>`).join('')}</div>`;
+   case'governance':return`<div class="governance-grid">${s.cards.map(card=>`<section class="governance-card">${icon(card.kind)}<span class="policy-status ${['current','review','pending'].includes(card.tone)?card.tone:'pending'}">${esc(card.status)}</span><h2>${esc(card.title)}</h2><ul>${card.lines.map(line=>`<li>${esc(line)}</li>`).join('')}</ul></section>`).join('')}</div>`;
    case'pipeline':return`<div class="flow-grid">${s.nodes.map(([kind,title,detail])=>`<div class="flow-node">${icon(kind)}<strong>${esc(title)}</strong><small>${esc(detail)}</small></div>`).join('')}</div>`;
    case'stack':return`<div class="layers">${s.layers.map(([kind,title,tech,detail])=>`<div class="layer">${icon(kind)}<h2>${esc(title)}</h2><strong>${esc(tech)}</strong><p>${esc(detail)}</p></div>`).join('')}</div>`;
    case'playwright':return`<div class="demo-shell"><div class="code-stage"><div class="code-label">${esc(s.exampleLabel)}</div><pre><code id="step-code"></code></pre><p id="step-caption"></p></div><div class="browser-stage"><div class="browser-bar"><i class="browser-dot"></i><i class="browser-dot"></i><i class="browser-dot"></i><span>${esc(s.browserAddress)}</span></div><div class="browser-screen" id="browser-screen"></div></div></div><div class="step-tabs" aria-label="Pasos de Playwright">${s.steps.map((step,i)=>`<button data-step="${i}" aria-pressed="false">${esc(step.label)}</button>`).join('')}<button class="step-next" id="next-step">${esc(s.controlLabel)}</button></div>`;
@@ -28,8 +31,8 @@
   $('#dossier').hidden=true;$('#document-actions').hidden=true;$('#access').hidden=false;$('#access-bottom').hidden=false;$('#session-message').textContent='';document.title='BonoAlerta | Presentación técnica';message(text);setBusy(false);
  }
  function renderDocument(data){
-  const layouts=['pipeline','stack','playwright','http','transform','security','limits','api'];
-  if(data.schemaVersion!==2||!Array.isArray(data.sections)||data.sections.length!==8||new Set(data.sections.map(s=>s.id)).size!==8||data.sections.some(s=>!/^[a-z][a-z0-9-]{0,47}$/.test(s.id)||!layouts.includes(s.layout)||!Array.isArray(s.title)||!Array.isArray(s.notes)))throw Error('DOCUMENT_INVALID');
+  const layouts=['pipeline','stack','playwright','http','transform','security','limits','api','channels','lifecycle','governance'];
+  if(data.schemaVersion!==2||!Array.isArray(data.sections)||data.sections.length<1||data.sections.length>24||new Set(data.sections.map(s=>s.id)).size!==data.sections.length||data.sections.some(s=>!/^[a-z][a-z0-9-]{0,47}$/.test(s.id)||!layouts.includes(s.layout)||!Array.isArray(s.title)||!Array.isArray(s.notes)))throw Error('DOCUMENT_INVALID');
   const content=data.sections.map(s=>`<article id="topic-${esc(s.id)}" class="topic" data-topic="${esc(s.id)}" data-layout="${esc(s.layout)}" hidden><header class="topic-head"><p class="eyebrow">${esc(s.kicker)}</p><h1>${esc(s.title[0])}<em>${esc(s.title[1])}</em></h1><p class="lead">${esc(s.lead)}</p></header><div class="visual">${visual(s)}</div><p class="slide-caption">${esc(s.caption)}</p></article>`).join('');
   documentData=data;$('#document-content').innerHTML=content;
   $('#topic-nav').innerHTML=data.sections.map(s=>`<a href="#${esc(s.id)}" data-topic-link="${esc(s.id)}" title="${esc(s.label)}" aria-label="${esc(s.label)}"></a>`).join('');
@@ -52,8 +55,8 @@
   if($('#notes-dialog').open)renderNotes();document.title='BonoAlerta | '+section.label;scrollTo({top:0,behavior:'instant'});
  }
  function changeTopic(delta){const s=currentSection();if(!s)return;const next=documentData.sections[documentData.sections.indexOf(s)+delta];if(next)location.hash=next.id;}
- function safeSource(value){try{const u=new URL(value);return u.protocol==='https:'&&['supabase.com','playwright.dev'].includes(u.hostname)?u.href:null;}catch{return null;}}
- function renderNotes(){const s=currentSection();if(!s)return;$('#notes-title').textContent=s.label;$('#notes-content').innerHTML=s.notes.map(v=>`<p>${esc(v)}</p>`).join('')+(s.sources||[]).map(value=>{const url=safeSource(value);return url?`<p><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(url)}</a></p>`:'';}).join('');}
+ function safeSource(value){try{const u=new URL(value);return u.protocol==='https:'&&['supabase.com','playwright.dev','www.banhvi.fi.cr','www.pgrweb.go.cr','sinalevi.go.cr'].includes(u.hostname)?u.href:null;}catch{return null;}}
+ function renderNotes(){const s=currentSection();if(!s)return;$('#notes-title').textContent=s.label;$('#notes-content').innerHTML=s.notes.map(v=>`<p>${esc(v)}</p>`).join('')+(s.sources||[]).map(value=>{const url=safeSource(typeof value==='string'?value:value?.url),title=typeof value==='string'?value:value?.title;return url?`<p><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(title)}</a></p>`:'';}).join('');}
  function openNotes(){if(!documentData)return;renderNotes();$('#notes-dialog').showModal();}
  async function loadPrivate(){
   const turn=++epoch;setBusy(true);$('#other-account').hidden=true;
