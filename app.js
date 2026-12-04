@@ -864,7 +864,10 @@ document.querySelectorAll('[data-admin-view]').forEach(button=>button.onclick=()
   openAdminView(button.dataset.adminView);
 });
 $('#print-case').onclick=()=>{const w=watches.find(w=>w.id===currentWatchId);if(w)BonoReports.printCase(w,profileFor(w)||{},notes,documents,tasks);};
-$('#import-btn').onclick=()=>$('#import-file').click();$('#import-file').onchange=event=>{const file=event.target.files[0];if(file)workbookImporter.open(file);event.target.value='';};
+$('#import-btn').onclick=()=>$('#import-start-dialog').showModal();
+$('#import-start-close').onclick=()=>$('#import-start-dialog').close();
+$('#import-start-upload').onclick=()=>{$('#import-start-dialog').close();$('#import-file').click();};
+$('#import-file').onchange=event=>{const file=event.target.files[0];if(file)workbookImporter.open(file);event.target.value='';};
 $('#save-management').onclick=saveManagement;$('#send-client-access').onclick=sendClientAccess;$('#note-form').addEventListener('submit',addNote);$('#task-form').addEventListener('submit',addTask);$('#document-form').addEventListener('submit',uploadDocument);
 $('#open-client-preview').onclick=openClientPreview;$('#close-client-preview').onclick=closeClientPreview;
 const routeParams=new URLSearchParams(location.search);

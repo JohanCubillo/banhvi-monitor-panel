@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="styles.css?v=20261104-choice2">
   <link rel="stylesheet" href="case-management.css?v=20261031-3">
   <link rel="stylesheet" href="operations-reports.css?v=20261107-filters1">
-  <link rel="stylesheet" href="workbook-import.css?v=20261031">
+  <link rel="stylesheet" href="workbook-import.css?v=20261203-template">
   <link rel="stylesheet" href="platform-admin.css?v=20261029">
   <link rel="stylesheet" href="admin-layout.css?v=20261112-monitor1">
 </head>
@@ -294,6 +294,16 @@
     </div>
   </div>
 
+  <dialog id="import-start-dialog" class="bi-dialog bi-start" aria-labelledby="import-start-title">
+    <div class="bi-head"><div><p class="eyebrow">EXPEDIENTES</p><h3 id="import-start-title">Importar Excel o CSV</h3></div><button id="import-start-close" type="button" class="icon-button" aria-label="Cerrar importación">×</button></div>
+    <div class="bi-body">
+      <p>¿Vas a preparar una lista nueva? Descargá la plantilla de BonoAlerta, completala y volvé a cargarla aquí.</p>
+      <a id="import-template-download" class="ghost bi-template-link" href="assets/templates/Plantilla-BonoAlerta.xlsx" download="Plantilla-BonoAlerta.xlsx"><i class="bi bi-download" aria-hidden="true"></i> Descargar plantilla Excel</a>
+      <p class="form-note">Incluye instrucciones y las hojas ORDINARIOS Y ESPECIALES y ART 59. Nombre y cédula son obligatorios. Los demás campos son opcionales.</p>
+      <p class="form-note">Si ya tenés un archivo compatible, podés cargarlo directamente. Revisarás la empresa, los datos y el cupo disponible antes de confirmar.</p>
+    </div>
+    <div class="bi-footer"><button id="import-start-upload" type="button" class="primary compact">Elegir archivo Excel / CSV</button></div>
+  </dialog>
   <div id="toast" class="toast" role="status"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
   <script src="vendor/xlsx-0.20.3.min.js"></script>
@@ -304,6 +314,6 @@
   <script src="report-analytics.js?v=20261104-1"></script>
   <script src="operations-reports.js?v=20261111-followup2"></script>
   <script src="platform-admin.js?v=20261029-2"></script>
-  <script src="app.js?v=20261124-active-only-r2"></script>
+  <script src="app.js?v=20261203-template"></script>
 </body>
 </html>
