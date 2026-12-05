@@ -51,6 +51,7 @@ const operationsReports = BonoReports.mount({container:'#operations-reports',get
 const platformManager = BonoPlatform.mount({container:'#platform-admin',client,getContext:()=>({isPlatformAdmin,currentOrganization}),onChanged:async()=>{if(sessionUser)await showSession({user:sessionUser});},toast});
 const privacyManager=BonoPrivacy.mount({container:'#privacy-management',client,getContext:()=>({organization:currentOrganization,membership:currentMembership,user:sessionUser}),toast,onChanged:async()=>loadData(),onOpen:id=>openDetail(id)});
 const workbookImporter=BonoImport.mount({client,getContext:()=>({organization:currentOrganization,membership:currentMembership,userId:sessionUser?.id,watches,usedCases:storedCaseCount,intakeAvailable}),onImported:async()=>loadData(),toast});
+const demoManager=BonoDemo.mount({client,getContext:()=>({organization:currentOrganization,membership:currentMembership,user:sessionUser}),onSaved:async()=>loadData(),toast});
 
 const needsCaseReview=watch=>watch.last_error==='CASE_SELECTION_REQUIRED';
 function caseReviewLabel(watch){
@@ -108,6 +109,7 @@ const monitorFilters={
 };
 function renderMonitorHealth(){
   const el=$('#monitor-health');if(!el)return;
+  if(currentOrganization?.is_demo){el.textContent=`${watches.length} expedientes ficticios listos para una simulación.`;$('#monitor-freshness').textContent='Los cambios de esta empresa son simulados. No se consulta BANHVI ni se envían correos.';document.querySelectorAll('[data-monitor-filter]').forEach(b=>b.classList.add('hidden'));return;}
   const successful=watches.filter(w=>w.last_success_at||w.last_states?.length);
   const latest=Math.max(...successful.map(w=>Date.parse(w.last_success_at)).filter(Number.isFinite));
   const oldest=Math.min(...watches.filter(w=>w.enabled).map(w=>Date.parse(w.last_attempt_at)).filter(Number.isFinite));
@@ -291,6 +293,7 @@ async function loadData() {
 }
 
 function render() {
+  demoManager.sync();
   const official=$('#official-status-filter'),selected=official.value;
   const labels=[...new Set(watches.filter(w=>w.last_states?.length).map(w=>latestState(w.last_states)))].sort((a,b)=>a.localeCompare(b,'es'));
   official.innerHTML='<option value="">Todos los estados BANHVI</option><option value="__unread">Sin historial guardado</option><option value="__choose">Casos por revisar o elegir</option>'+Object.entries(monitorFilters).map(([key,filter])=>`<option value="${key}">${filter.label} (activos)</option>`).join('')+labels.map(label=>`<option value="${escapeHtml(label)}">BANHVI: ${escapeHtml(label)}</option>`).join('');
@@ -353,7 +356,7 @@ function renderWatches(query='') {
     <div class="cell"><span class="cell-label">Caso BANHVI</span><strong>${w.case_number?`#${escapeHtml(w.case_number)}`:'Caso aún no obtenido'}</strong><small>Gestión interna: ${escapeHtml(BonoCase.stages.find(s=>s.id===profileFor(w)?.workflow_stage)?.label||'por configurar')}</small></div>
     <div class="cell"><span class="cell-label">Estado BANHVI (consulta)</span><strong>${escapeHtml(latestState(w.last_states))}</strong>${w.last_success_at?`<small>Última consulta completada: ${escapeHtml(formatDate(w.last_success_at))}</small>`:''}${consultationNoticeHtml(w)}${queuedCheckHtml(w)}${formalizationRowHtml(w)}${profileFor(w)?`<small>${escapeHtml(documentationLabel(profileFor(w)))}</small>`:''}</div>
     <div><span class="badge ${needsCaseReview(w)?'case-selection':w.last_error?'error':w.enabled?'':'paused'}">${needsCaseReview(w)?escapeHtml(caseReviewLabel(w)):w.last_error?'Revisar consulta':w.enabled?'Monitoreo activo':'Monitoreo pausado'}</span></div>
-    <div class="row-actions"><button data-detail="${w.id}" title="Ver estados y gestionar">${needsCaseReview(w)&&!caseChoices.some(c=>c.watch_id===w.id&&c.selected_case_number)?w.case_number?'Revisar casos':'Elegir caso':'Ver'}</button>${canEditCases()&&scope!=='paused'?`<button data-check="${w.id}" title="Solicitar revisión prioritaria en la próxima ejecución del robot" ${!w.enabled||checkRequests.some(r=>r.watch_id===w.id&&r.status==='pending')?'disabled':''}>${checkRequests.some(r=>r.watch_id===w.id&&r.status==='pending')?'Consulta en cola':'Consultar BANHVI'}</button><button data-toggle="${w.id}" title="${w.enabled?'Pausar':'Activar'}">${w.enabled?'Pausar':'Activar'}</button>`:''}</div>
+    <div class="row-actions"><button data-detail="${w.id}" title="Ver estados y gestionar">${needsCaseReview(w)&&!caseChoices.some(c=>c.watch_id===w.id&&c.selected_case_number)?w.case_number?'Revisar casos':'Elegir caso':'Ver'}</button>${canEditCases()&&scope!=='paused'?`<button data-check="${w.id}" title="Solicitar revisión prioritaria en la próxima ejecución del robot" ${!w.enabled||checkRequests.some(r=>r.watch_id===w.id&&r.status==='pending')?'disabled':''}>${checkRequests.some(r=>r.watch_id===w.id&&r.status==='pending')?'Consulta en cola':currentOrganization?.is_demo?'Simular consulta':'Consultar BANHVI'}</button><button data-toggle="${w.id}" title="${w.enabled?'Pausar':'Activar'}">${w.enabled?'Pausar':'Activar'}</button>`:''}</div>
   </article>`).join(''):'<div class="empty">No encontramos expedientes.</div>';
   document.querySelectorAll('[data-detail]').forEach(b=>b.onclick=()=>openDetail(b.dataset.detail));
   document.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=()=>toggleWatch(b.dataset.toggle));
@@ -384,6 +387,7 @@ function renderCaseChoices(w){
 }
 
 async function requestWatchCheck(id,button){
+  if(currentOrganization?.is_demo){await demoManager.run(id);return;}
   if(!canEditCases()||!watches.some(w=>w.id===id&&w.enabled))return;
   const organizationId=currentOrganization?.id;
   button.disabled=true;button.textContent='Solicitando…';
@@ -484,7 +488,7 @@ function renderActivity(){
     const sent=dayOf(alert.sent_at);
     if(sent)alertsByDay.set(sent,(alertsByDay.get(sent)||0)+1);
   }
-  $('#summary-alert-note').textContent=operationalLoadError?'Los recordatorios no pudieron cargarse. Actualizá para volver a intentar.':'Cambios de estado y recordatorios por correo';
+  $('#summary-alert-note').textContent=currentOrganization?.is_demo?'Envío deshabilitado en esta demostración':operationalLoadError?'Los recordatorios no pudieron cargarse. Actualizá para volver a intentar.':'Cambios de estado y recordatorios por correo';
   const dailyEvents=events.filter(event=>isToday(event.created_at));
   $('#summary-date').textContent=new Intl.DateTimeFormat('es-CR',{dateStyle:'full',timeZone:'America/Costa_Rica'}).format(now);
   $('#metric-reviewed-today').textContent=watches.filter(watch=>isToday(watch.last_success_at)).length;
@@ -500,7 +504,7 @@ function renderActivity(){
     .sort((a,b)=>Date.parse(b.activity_at)-Date.parse(a.activity_at));
   const range=paginationRange(activityPagination,recentEvents.length),pageEvents=recentEvents.slice(range.start,range.end);
   const timeOf=value=>new Intl.DateTimeFormat('es-CR',{timeStyle:'short',timeZone:'America/Costa_Rica'}).format(new Date(value));
-  $('#activity-list').innerHTML=recentEvents.length?pageEvents.map(e=>{const w=watches.find(x=>x.id===e.watch_id),today=isToday(e.activity_at);return `<div class="activity${today?' is-today':''}"><span class="activity-dot"></span><div class="activity-body"><p><strong>${escapeHtml(w?.label||'Expediente')}</strong> ${e.operational?'recibió un recordatorio':'cambió de estado'}${w?.case_number?` <span class="activity-case">· Caso ${escapeHtml(w.case_number)}</span>`:''}</p>${e.operational?operationalActivity(e):activityTransition(e)}<small>${e.status==='sent'?'Correo enviado':e.status==='review_required'?'Requiere revisión':'Notificación pendiente'}</small></div>${today?`<small class="activity-when"><span class="activity-today">Hoy</span> · ${escapeHtml(timeOf(e.activity_at))}</small>`:`<small class="activity-when">${escapeHtml(formatDate(e.activity_at))}</small>`}</div>`}).join(''):`<div class="empty">No hay cambios ni recordatorios registrados en los últimos ${RECENT_ACTIVITY_DAYS} días.</div>`;
+  $('#activity-list').innerHTML=recentEvents.length?pageEvents.map(e=>{const w=watches.find(x=>x.id===e.watch_id),today=isToday(e.activity_at);return `<div class="activity${today?' is-today':''}"><span class="activity-dot"></span><div class="activity-body"><p><strong>${escapeHtml(w?.label||'Expediente')}</strong> ${e.operational?'recibió un recordatorio':'cambió de estado'}${w?.case_number?` <span class="activity-case">· Caso ${escapeHtml(w.case_number)}</span>`:''}</p>${e.operational?operationalActivity(e):activityTransition(e)}<small>${e.status==='simulated'?'Simulación · sin envío de correo':e.status==='sent'?'Correo enviado':e.status==='review_required'?'Requiere revisión':'Notificación pendiente'}</small></div>${today?`<small class="activity-when"><span class="activity-today">Hoy</span> · ${escapeHtml(timeOf(e.activity_at))}</small>`:`<small class="activity-when">${escapeHtml(formatDate(e.activity_at))}</small>`}</div>`}).join(''):`<div class="empty">No hay cambios ni recordatorios registrados en los últimos ${RECENT_ACTIVITY_DAYS} días.</div>`;
   renderPagination('#activity-pagination',activityPagination,recentEvents.length,renderActivity,{label:'actividad reciente'});
 }
 
@@ -803,7 +807,9 @@ async function selectOrganization(id){
   $('#organization-plan').append(headerCapacity);
   $('.header-company').title=`${org.name} · ${accessLabel} · Plan ${org.plan} · Hasta ${org.max_cases} expedientes`;
   $('#user-greeting').textContent=`Buenos días, ${currentMembership.display_name}`;
-  $('#export-btn').classList.toggle('hidden',!manager);$('#import-btn').classList.toggle('hidden',!manager);$('#open-add').classList.toggle('hidden',!canEditCases());
+  $('#export-btn').classList.toggle('hidden',!manager);$('#import-btn').classList.toggle('hidden',!manager||org.is_demo);$('#open-add').classList.toggle('hidden',!canEditCases()||org.is_demo);
+  if(org.is_demo){for(const id of['search','status-filter','priority-filter','emitted-filter','deadline-filter','modality-filter','stage-filter','official-status-filter'])$('#'+id).value='';$('#monitoring-scope').value='active';}
+  demoManager.sync();
   const legalOrganizationId=org.id;
   const termsAccepted=await privacyManager.requireAcceptance();
   if(currentOrganization?.id!==legalOrganizationId)return;
