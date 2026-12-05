@@ -9,6 +9,7 @@
  const table=rows=>`<table class="state-table"><thead><tr>${rows[0].map(v=>`<th scope="col">${esc(v)}</th>`).join('')}</tr></thead><tbody>${rows.slice(1).map(row=>`<tr>${row.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
  function visual(s){
   switch(s.layout){
+   case'sessionflow':case'integrationflow':return window.technicalVisuals.render(s,esc,icon);
    case'batch':return`<div class="batch-layout"><div class="batch-origin"><h2>${esc(s.recordsLabel)}</h2><div class="batch-records">${s.records.map(([id,label,value])=>`<div class="batch-record"><span>${esc(id)}</span><div><strong>${esc(label)}</strong><small>${esc(value)}</small></div></div>`).join('')}</div><div class="batch-endpoint">${icon('bank')}<div><strong>${esc(s.endpointLabel)}</strong><code>${esc(s.endpoint)}</code><small>${esc(s.authorization)}</small></div></div></div><div class="batch-code"><div class="batch-tabs" role="group" aria-label="Ejemplo JSON">${['request','response'].map(view=>`<button type="button" data-batch-id="${esc(s.id)}" data-batch-view="${view}" aria-pressed="${view==='request'}">${esc(s.views[view].label)}</button>`).join('')}</div><pre><code data-batch-code>${esc(s.views.request.code)}</code></pre><p data-batch-hint>${esc(s.views.request.hint)}</p><div class="batch-outcomes" data-batch-outcomes hidden>${s.outcomes.map(([id,detail,tone])=>`<span class="${tone==='ok'?'batch-ok':'batch-review'}"><strong>${esc(id)}</strong>${esc(detail)}</span>`).join('')}</div></div></div>`;
    case'channels':return`<div class="channel-grid">${s.routes.map(route=>`<section class="channel-card">${icon(route.kind)}<h2>${esc(route.label)}</h2><div class="channel-steps">${route.steps.map(step=>`<div>${esc(step)}</div>`).join('')}</div><p>${esc(route.foot)}</p></section>`).join('')}</div><div class="shared-result">${icon('data')}<span>${esc(s.shared)}</span></div>`;
    case'lifecycle':return`<div class="gates data-lifecycle">${s.nodes.map(([kind,title,detail])=>`<div class="gate">${icon(kind)}<strong>${esc(title)}</strong><small>${esc(detail)}</small></div>`).join('')}</div><div class="handling-facts">${s.facts.map(([title,detail])=>`<p><strong>${esc(title)}</strong><span>${esc(detail)}</span></p>`).join('')}</div>`;
@@ -26,16 +27,18 @@
  }
  function setBusy(value){busy=value;$('#loading').hidden=!value;$('#submit-access').disabled=value;$('#submit-access').textContent=value?'Validando…':'Ingresar';}
  function clearDocument(text=''){
+  window.technicalVisuals?.clear();
   epoch++;documentData=null;document.documentElement.classList.remove('presenting');$('#present-doc span').textContent='Presentar';
   if($('#notes-dialog').open)$('#notes-dialog').close();
   for(const id of ['#document-content','#topic-nav','#topic-picker','#notes-content','#notes-title'])$(id).replaceChildren();
   $('#dossier').hidden=true;$('#document-actions').hidden=true;$('#access').hidden=false;$('#access-bottom').hidden=false;$('#session-message').textContent='';document.title='BonoAlerta | Presentación técnica';message(text);setBusy(false);
  }
  function renderDocument(data){
-  const layouts=['pipeline','stack','playwright','http','transform','security','limits','api','channels','lifecycle','governance','batch'];
+  const layouts=['pipeline','stack','playwright','http','transform','security','limits','api','channels','lifecycle','governance','batch','sessionflow','integrationflow'];
   if(data.schemaVersion!==2||!Array.isArray(data.sections)||data.sections.length<1||data.sections.length>24||new Set(data.sections.map(s=>s.id)).size!==data.sections.length||data.sections.some(s=>!/^[a-z][a-z0-9-]{0,47}$/.test(s.id)||!layouts.includes(s.layout)||!Array.isArray(s.title)||!Array.isArray(s.notes)))throw Error('DOCUMENT_INVALID');
   const content=data.sections.map(s=>`<article id="topic-${esc(s.id)}" class="topic" data-topic="${esc(s.id)}" data-layout="${esc(s.layout)}" hidden><header class="topic-head"><p class="eyebrow">${esc(s.kicker)}</p><h1>${esc(s.title[0])}<em>${esc(s.title[1])}</em></h1><p class="lead">${esc(s.lead)}</p></header><div class="visual">${visual(s)}</div><p class="slide-caption">${esc(s.caption)}</p></article>`).join('');
   documentData=data;$('#document-content').innerHTML=content;
+  window.technicalVisuals?.attach(data.sections.find(s=>s.layout==='integrationflow'));
   $('#topic-nav').innerHTML=data.sections.map(s=>`<a href="#${esc(s.id)}" data-topic-link="${esc(s.id)}" title="${esc(s.label)}" aria-label="${esc(s.label)}"></a>`).join('');
   $('#topic-picker').innerHTML=data.sections.map(s=>`<option value="${esc(s.id)}">${esc(s.label)}</option>`).join('');
   $('#access').hidden=true;$('#access-bottom').hidden=true;$('#dossier').hidden=false;$('#document-actions').hidden=false;$('#other-account').hidden=true;message('');
@@ -63,6 +66,7 @@
   if(!documentData)return;const requested=location.hash.slice(1),section=documentData.sections.find(s=>s.id===requested)||documentData.sections[0],index=documentData.sections.indexOf(section);
   document.querySelectorAll('[data-topic]').forEach(el=>el.hidden=el.dataset.topic!==section.id);document.querySelectorAll('[data-topic-link]').forEach(el=>{if(el.dataset.topicLink===section.id)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');});
   $('#topic-picker').value=section.id;$('#reading-position').textContent=(index+1)+' / '+documentData.sections.length;$('#previous-topic').disabled=index===0;$('#next-topic').disabled=index===documentData.sections.length-1;
+  window.technicalVisuals?.onTopic(section.id);
   if($('#notes-dialog').open)renderNotes();document.title='BonoAlerta | '+section.label;scrollTo({top:0,behavior:'instant'});
  }
  function changeTopic(delta){const s=currentSection();if(!s)return;const next=documentData.sections[documentData.sections.indexOf(s)+delta];if(next)location.hash=next.id;}
