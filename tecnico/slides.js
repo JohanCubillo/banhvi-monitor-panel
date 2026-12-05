@@ -36,7 +36,7 @@
  function renderDocument(data){
   const layouts=['pipeline','stack','playwright','http','transform','security','limits','api','channels','lifecycle','governance','batch','sessionflow','integrationflow'];
   if(data.schemaVersion!==2||!Array.isArray(data.sections)||data.sections.length<1||data.sections.length>24||new Set(data.sections.map(s=>s.id)).size!==data.sections.length||data.sections.some(s=>!/^[a-z][a-z0-9-]{0,47}$/.test(s.id)||!layouts.includes(s.layout)||!Array.isArray(s.title)||!Array.isArray(s.notes)))throw Error('DOCUMENT_INVALID');
-  const content=data.sections.map(s=>`<article id="topic-${esc(s.id)}" class="topic" data-topic="${esc(s.id)}" data-layout="${esc(s.layout)}" hidden><header class="topic-head"><p class="eyebrow">${esc(s.kicker)}</p><h1>${esc(s.title[0])}<em>${esc(s.title[1])}</em></h1><p class="lead">${esc(s.lead)}</p></header><div class="visual">${visual(s)}</div><p class="slide-caption">${esc(s.caption)}</p></article>`).join('');
+  const content=data.sections.map(s=>`<article id="topic-${esc(s.id)}" class="topic" data-topic="${esc(s.id)}" data-layout="${esc(s.layout)}" hidden><header class="topic-head"><h1>${esc(s.title[0])}<em>${esc(s.title[1])}</em></h1><p class="lead">${esc(s.lead)}</p></header><div class="visual">${visual(s)}</div><p class="slide-caption">${esc(s.caption)}</p></article>`).join('');
   documentData=data;$('#document-content').innerHTML=content;
   window.technicalVisuals?.attach(data.sections.find(s=>s.layout==='integrationflow'));
   $('#topic-nav').innerHTML=data.sections.map(s=>`<a href="#${esc(s.id)}" data-topic-link="${esc(s.id)}" title="${esc(s.label)}" aria-label="${esc(s.label)}"></a>`).join('');
