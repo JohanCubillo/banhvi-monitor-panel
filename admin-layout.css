@@ -67,6 +67,14 @@
   color: var(--ink);
 }
 .admin-dark :is(.case-extra-filters,.detail-meta span,.list-pagination,.bm-panel,.bm-savebar) { background: var(--surface); }
+.admin-dark :is(.detail-columns > section,.case-management > section) { background: var(--surface); color: var(--ink); border-color: var(--line); }
+.admin-dark .mini-item { background: var(--card); color: var(--ink); border-color: var(--line); }
+.admin-dark :is(.detail-columns > section,.case-management > section) :is(input,textarea,select) { background: var(--card); color: var(--ink); }
+.admin-dark :is(input,textarea)::placeholder { color: var(--muted); opacity: 1; }
+.admin-dark .list-pagination button { background: var(--card); color: var(--ink); }
+.admin-dark .list-pagination button:hover:not(:disabled) { background: var(--mint-soft); color: var(--teal); }
+.admin-dark .list-pagination button[aria-current="page"] { background: var(--deep); color: #fff; }
+.admin-dark .list-pagination button:disabled { opacity: 1; background: var(--card); color: var(--muted); border-color: var(--line); }
 .admin-dark :is(.badge,.form-note) { color: var(--teal); }
 .admin-dark .badge.paused { background: var(--surface); color: var(--muted); }
 .admin-dark :is(.badge.error,.row-deadline.urgent,.deadline-alert.urgent) { background: #502a30; color: var(--danger); }
