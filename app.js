@@ -1,5 +1,5 @@
 (function(){
-if(location.protocol==='file:')return;
+if(location.protocol==='file:'||window.top!==window.self)return;
 const initialActivation=BonoAuth.activationContext(location);
 const initialHash=new URLSearchParams(location.hash.slice(1));
 let passwordRecoveryMode=initialHash.get('type')==='recovery'&&!!initialHash.get('access_token')&&!!initialHash.get('refresh_token')&&!initialHash.has('error');
@@ -177,6 +177,7 @@ function openPasswordDialog(session,reason){
 }
 async function saveNewPassword(event){
   event.preventDefault();const password=$('#new-password').value,confirm=$('#confirm-password').value,message=$('#password-message');
+  if(password.length<12||!/[a-z]/.test(password)||!/[A-Z]/.test(password)||!/[0-9]/.test(password)||!/[!@#$%^&*()_+\-=\[\]{};'":\\|<>?,./`~]/.test(password)){message.textContent='Usá al menos 12 caracteres con mayúsculas, minúsculas, números y símbolos.';message.className='message error';return;}
   if(password!==confirm){message.textContent='Las contraseñas no coinciden.';message.className='message error';return;}
   const owner=passwordOwner&&{...passwordOwner};
   const {data:current,error:sessionError}=await client.auth.getSession();
@@ -440,6 +441,7 @@ function renderSummaryCharts(today, eventsByDay, alertsByDay){
 // (403/401: sesión ya revocada o vencida), la cierra igual en este navegador para
 // que el usuario nunca quede atrapado adentro.
 async function signOutPanel(){
+  BonoPending.clear();
   const button=$('#logout-btn');button.disabled=true;
   try{
     const {error}=await client.auth.signOut();
@@ -636,26 +638,26 @@ async function searchClientCase(event){
   let notice;
   try{notice=await loadClientNotice();}catch{fail('No se pudo cargar el aviso de privacidad. Volvé a intentar.');return;}
   if(!notice){fail('La empresa todavía debe publicar su aviso de privacidad. Contactá a tu asesor.');return;}
-  let pendingConsent;try{pendingConsent=JSON.parse(localStorage.getItem('banhvi-client-pending')||'null');}catch{localStorage.removeItem('banhvi-client-pending');}
-  if((pendingConsent&&(pendingConsent.policyVersion??null)!==notice.version)||(clientPrivacyVersion!==null&&clientPrivacyVersion!==notice.version)){$('#client-consent').checked=false;localStorage.removeItem('banhvi-client-pending');}
+  const pendingConsent=BonoPending.read(portalPrivacySlug());
+  if((pendingConsent&&(pendingConsent.policyVersion??null)!==notice.version)||(clientPrivacyVersion!==null&&clientPrivacyVersion!==notice.version)){$('#client-consent').checked=false;BonoPending.clear();}
   clientPrivacyVersion=notice.version;
   if(!$('#client-consent').checked){fail('Revisá y aceptá el aviso vigente para continuar.');return;}
   const {data:{session}}=await client.auth.getSession();
   if(!session){
     const pending={email,cedula,caseNumber,consent:true,policyVersion:notice.version};
-    localStorage.setItem('banhvi-client-pending',JSON.stringify(pending));message.textContent='Enviando enlace de verificación…';message.className='message';
+    BonoPending.save(pending,portalPrivacySlug());message.textContent='Enviando enlace de verificación…';message.className='message';
     const {error}=await client.auth.signInWithOtp({email,options:{emailRedirectTo:BonoAuth.redirectUrl(location,{clientSlug:portalPrivacySlug()}),shouldCreateUser:true}});
-    if(error){fail(BonoAuth.describeError(error));return;}
+    if(error){BonoPending.clear();fail(BonoAuth.describeError(error));return;}
     message.textContent='Revisá tu correo y abrí el enlace. Después mostraremos únicamente tu expediente.';return;
   }
-  if(session.user.email?.toLowerCase()!==email){await client.auth.signOut();fail('El correo verificado no coincide. Volvé a intentarlo.');return;}
+  if(session.user.email?.toLowerCase()!==email){BonoPending.clear();await client.auth.signOut();fail('El correo verificado no coincide. Volvé a intentarlo.');return;}
   message.textContent='Consultando…';message.className='message';
   const {data,error}=await client.rpc('lookup_client_case',{p_cedula:cedula,p_case_number:caseNumber,p_org_slug:portalPrivacySlug()});
   if(error||!data){fail('No encontramos un expediente habilitado para ese correo y esos datos.');return;}
-  if(data.policy_version!==notice.version){$('#client-consent').checked=false;localStorage.removeItem('banhvi-client-pending');fail('El aviso cambió. Revisá y aceptá la versión vigente.');return;}
+  if(data.policy_version!==notice.version){$('#client-consent').checked=false;BonoPending.clear();fail('El aviso cambió. Revisá y aceptá la versión vigente.');return;}
   const consentResult=await client.rpc('record_client_consent',{p_watch_id:data.watch_id,p_policy_version:notice.version,p_user_agent:navigator.userAgent});
   if(consentResult.error){fail('No fue posible registrar el consentimiento. Revisá la versión vigente y volvé a intentar.');return;}
-  verifiedClientCase=data;localStorage.removeItem('banhvi-client-pending');
+  verifiedClientCase=data;BonoPending.clear();
   const shared=await client.rpc('get_client_case_summary',{p_watch_id:data.watch_id});
   const stageLabel=BonoCase.stages.find(s=>s.id===shared.data?.workflow_stage)?.label;
   $('#public-client-summary').innerHTML=shared.error?'':BonoReports.clientSummaryHtml({client_summary:{advisor:shared.data?.assigned_to,next_step:stageLabel?`Etapa de gestión: ${stageLabel}. Consultá con tu asesor las próximas acciones.`:'',pending_documents:(shared.data?.requirements||[]).filter(r=>!['approved','not_applicable'].includes(r.status))}});
@@ -826,6 +828,8 @@ async function showSession(session){
     return;
   }
   if(!session){sessionUser=null;currentOrganization=null;currentMembership=null;isPlatformAdmin=false;sessionOrganizations=[];sessionMemberships=[];currentAdminView='summary';clearCompanyData();platformManager.render([],[],[]);$('#platform-admin').classList.add('hidden');$('#platform-navigation').classList.add('hidden');loginView.classList.remove('hidden');appView.classList.add('hidden');return;}
+  try{if(!await BonoMfa.ensure(client)){await client.auth.signOut({scope:'local'});return;}}catch{loginView.classList.remove('hidden');appView.classList.add('hidden');$('#login-message').textContent='No se pudo validar el segundo factor. Volvé a intentar.';return;}
+  if(sequence!==sessionSequence)return;
   sessionUser=session.user;const email=session.user.email?.toLowerCase();
   const [platform,members,organizations]=await Promise.all([client.rpc('platform_access'),readRows('monitor_organization_members','*',q=>q.eq('email',email).eq('active',true)),readRows('monitor_organizations')]);
   if(sequence!==sessionSequence)return;
@@ -940,7 +944,7 @@ if(demoContent){
   };
   document.querySelectorAll('[data-demo-tab]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('[data-demo-tab]').forEach(item=>item.classList.toggle('active',item===button));demoContent.innerHTML=demoViews[button.dataset.demoTab]||demoSummary;}));
 }
-if(clientMode){landingView.classList.add('hidden');loginView.classList.add('hidden');appView.classList.add('hidden');$('#client-public-view').classList.remove('hidden');$('#client-search-form').addEventListener('submit',searchClientCase);$('#open-privacy').onclick=async()=>{try{const notice=await privacyManager.openPublicNotice(portalPrivacySlug());if(notice){if(clientPrivacyVersion!==null&&clientPrivacyVersion!==notice.version)$('#client-consent').checked=false;clientPrivacyVersion=notice.version;}else $('#privacy-dialog').showModal();}catch{toast('No se pudo cargar el aviso. Volvé a intentar.');}};$('#close-privacy').onclick=()=>$('#privacy-dialog').close();$('#open-rights').onclick=()=>$('#rights-dialog').showModal();$('#close-rights').onclick=()=>$('#rights-dialog').close();$('#rights-form').addEventListener('submit',submitPrivacyRequest);$('#client-new-search').onclick=async()=>{$('#client-result').classList.add('hidden');$('#client-search-panel').classList.remove('hidden');$('#client-search-form').reset();verifiedClientCase=null;await client.auth.signOut();};const pending=JSON.parse(localStorage.getItem('banhvi-client-pending')||'null');if(pending){$('#client-email').value=pending.email;$('#client-cedula').value=pending.cedula;$('#client-case').value=pending.caseNumber;$('#client-consent').checked=!!pending.consent;}client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN'&&session&&pending)setTimeout(()=>searchClientCase(),0);});client.auth.getSession().then(({data})=>{if(data.session&&pending)searchClientCase();});}
+if(clientMode){landingView.classList.add('hidden');loginView.classList.add('hidden');appView.classList.add('hidden');$('#client-public-view').classList.remove('hidden');$('#client-search-form').addEventListener('submit',searchClientCase);$('#open-privacy').onclick=async()=>{try{const notice=await privacyManager.openPublicNotice(portalPrivacySlug());if(notice){if(clientPrivacyVersion!==null&&clientPrivacyVersion!==notice.version)$('#client-consent').checked=false;clientPrivacyVersion=notice.version;}else $('#privacy-dialog').showModal();}catch{toast('No se pudo cargar el aviso. Volvé a intentar.');}};$('#close-privacy').onclick=()=>$('#privacy-dialog').close();$('#open-rights').onclick=()=>$('#rights-dialog').showModal();$('#close-rights').onclick=()=>$('#rights-dialog').close();$('#rights-form').addEventListener('submit',submitPrivacyRequest);$('#client-new-search').onclick=async()=>{BonoPending.clear();$('#client-result').classList.add('hidden');$('#client-search-panel').classList.remove('hidden');$('#client-search-form').reset();verifiedClientCase=null;await client.auth.signOut();};const pending=BonoPending.read(portalPrivacySlug());if(pending){$('#client-email').value=pending.email;$('#client-cedula').value=pending.cedula;$('#client-case').value=pending.caseNumber;$('#client-consent').checked=!!pending.consent;}client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN'&&session&&pending)setTimeout(()=>searchClientCase(),0);});client.auth.getSession().then(({data})=>{if(data.session&&pending)searchClientCase();});}
 else if(adminMode){setInterval(checkForConsultationResults,60_000);landingView.classList.add('hidden');loginView.classList.remove('hidden');client.auth.onAuthStateChange((event,session)=>{
   if(event==='PASSWORD_RECOVERY'){passwordRecoveryMode=true;setTimeout(()=>openPasswordDialog(session,'recovery'),0);return;}
   if(activationMode&&event==='SIGNED_IN'&&initialActivation.verifiedCallback){

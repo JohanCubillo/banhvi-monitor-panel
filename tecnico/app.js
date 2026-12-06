@@ -1,5 +1,5 @@
 (()=>{
- 'use strict';
+ 'use strict';if(window.top!==window.self)return;
  const URL='https://vhdygrooeipxibnpofxf.supabase.co',KEY='sb_publishable_I4uK-zm16tOepB_N2TzXqg_WlVd22QB',DOC='banhvi-meeting-v1';
  const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const message=text=>{$('#access-message').textContent=text;};
@@ -61,7 +61,7 @@
   const turn=++epoch;setBusy(true);$('#other-account').hidden=true;
   try{
    const {data,error}=await client.auth.getUser();if(turn!==epoch)return;if(error||!data?.user)throw Error('LOGIN_REQUIRED');
-   const permission=await client.rpc('platform_access');if(turn!==epoch)return;if(permission.error||permission.data!==true)throw Error('ACCESS_DENIED');
+   if(!await BonoMfa.ensure(client)){await client.auth.signOut({scope:'local'});throw Error('LOGIN_REQUIRED');}const permission=await client.rpc('platform_access');if(turn!==epoch)return;if(permission.error||permission.data!==true)throw Error('ACCESS_DENIED');
    const response=await client.from('monitor_technical_docs').select('revision,payload,updated_at').eq('id',DOC).maybeSingle();if(turn!==epoch)return;if(response.error||!response.data?.payload)throw Error('DOCUMENT_UNAVAILABLE');
    renderDocument(response.data.payload,response.data);lastCheck=Date.now();
   }catch(error){if(turn!==epoch)return;clearDocument(error.message==='ACCESS_DENIED'?'Tu cuenta no tiene permiso para abrir este dossier. Usá tu cuenta de superadministrador de BonoAlerta.':error.message==='DOCUMENT_UNAVAILABLE'?'El dossier no está disponible en este momento. Podés volver a intentar.':error.message==='LOGIN_REQUIRED'?'Ingresá con tu cuenta de BonoAlerta para continuar.':'No se pudo validar el acceso. Revisá la conexión e intentá nuevamente.');$('#other-account').hidden=error.message!=='ACCESS_DENIED';}

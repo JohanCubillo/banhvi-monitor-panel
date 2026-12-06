@@ -7,6 +7,8 @@ on:
       - '**.css'
       - '**.js'
       - 'assets/**'
+      - 'vendor/**'
+      - 'test/**'
       - 'info/**'
       - 'tecnico/**'
       - '.nojekyll'
@@ -20,7 +22,16 @@ concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
+  security-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test test/security.test.cjs
   deploy:
+    needs: security-checks
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

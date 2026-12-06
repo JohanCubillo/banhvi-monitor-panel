@@ -4,16 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b3b47">
-  <script src="auth-support.js?v=20261029-3"></script>
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://vhdygrooeipxibnpofxf.supabase.co wss://vhdygrooeipxibnpofxf.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; worker-src 'self' blob:; upgrade-insecure-requests">
+  <script src="security-boot.js?v=20261206" integrity="sha384-4YZuQ+pGSkpeAXWOinhlJw29oJWQGjtaFQ78h0HyZbIuAhKcP8xp4NUY2S+QCePx"></script>
+  <script src="auth-support.js?v=20261029-3" integrity="sha384-iN9pu1ST1NQWuZoP+PBien6Pe8fAybDt34WU/wXiy+ltyL+k8lCCY2N2WnymLlU4"></script>
   <title>BonoAlerta | Seguimiento de expedientes de bono de vivienda</title>
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
   <link rel="icon" type="image/png" sizes="512x512" href="assets/favicon-512.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="vendor/google-fonts.css" rel="stylesheet">
+  <link href="vendor/bootstrap-icons.css" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=20261104-choice2">
   <link rel="stylesheet" href="case-management.css?v=20261031-3">
   <link rel="stylesheet" href="operations-reports.css?v=20261107-filters1">
@@ -22,6 +23,7 @@
   <link rel="stylesheet" href="admin-layout.css?v=20261204-contrast2">
   <link rel="stylesheet" href="privacy-manager.css?v=20261204-privacy1">
   <link rel="stylesheet" href="demo-company.css?v=20261204-demo2">
+  <link rel="stylesheet" href="mfa.css?v=20261206">
 </head>
 <body>
   <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
@@ -71,8 +73,7 @@
         </div><p class="pricing-note">Precios introductorios en colones costarricenses. La capacidad puede ajustarse según la operación.</p>
       </section>
       <section class="landing-trust" id="seguridad"><p class="eyebrow">SEGURIDAD Y TRANSPARENCIA</p><h2>Información clara, acceso controlado</h2><p>Los clientes verifican su correo antes de consultar. Cada empresa administra únicamente sus propios expedientes y decide qué información comparte.</p></section>
-      <footer id="contacto"><div class="landing-brand compact"><img class="brand-logo" src="assets/bonoalerta-logo-v1.png" alt="BonoAlerta" width="2172" height="724" loading="lazy" decoding="async"></div><p>Seguimiento independiente para empresas y familias.</p><a class="footer-whatsapp" href="https://wa.me/50660492466?text=Hola%2C%20quiero%20informaci%C3%B3n%20sobre%20BonoAlerta" target="_blank" rel="noopener"><i class="bi bi-whatsapp" aria-hidden="true"></i> 6049-2466</a></footer>
-      <a class="whatsapp-float" href="https://wa.me/50660492466?text=Hola%2C%20quiero%20informaci%C3%B3n%20sobre%20BonoAlerta" target="_blank" rel="noopener" aria-label="Contactar a BonoAlerta por WhatsApp"><i class="bi bi-whatsapp" aria-hidden="true"></i><span>Escribinos</span></a>
+      <footer id="contacto"><div class="landing-brand compact"><img class="brand-logo" src="assets/bonoalerta-logo-v1.png" alt="BonoAlerta" width="2172" height="724" loading="lazy" decoding="async"></div><p>Seguimiento independiente para empresas y familias.</p></footer>
     </section>
 
     <section id="client-public-view" class="client-public-shell hidden">
@@ -242,11 +243,11 @@
     <form id="password-form">
       <div class="dialog-head"><div><p class="eyebrow">ACCESO SEGURO</p><h3>Definir nueva contraseña</h3></div></div>
       <p id="password-identity" class="form-note" role="status"></p>
-      <p class="form-note">Creá una contraseña de al menos 8 caracteres para ingresar al monitor.</p>
+      <p class="form-note">Usá al menos 12 caracteres, con mayúsculas, minúsculas, números y símbolos.</p>
       <label for="new-password">Nueva contraseña</label>
-      <input id="new-password" type="password" autocomplete="new-password" minlength="8" required>
+      <input id="new-password" type="password" autocomplete="new-password" minlength="12" required>
       <label for="confirm-password">Confirmar contraseña</label>
-      <input id="confirm-password" type="password" autocomplete="new-password" minlength="8" required>
+      <input id="confirm-password" type="password" autocomplete="new-password" minlength="12" required>
       <p id="password-message" class="message" role="status"></p>
       <div class="dialog-actions"><button class="primary" type="submit">Guardar contraseña</button></div>
     </form>
@@ -310,17 +311,19 @@
     <div class="bi-footer"><button id="import-start-upload" type="button" class="primary compact">Elegir archivo Excel / CSV</button></div>
   </dialog>
   <div id="toast" class="toast" role="status"></div>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
-  <script src="vendor/xlsx-0.20.3.min.js"></script>
-  <script src="workbook-import.js?v=20261124-sudeco-active"></script>
-  <script src="case-domain.js?v=20261107-2"></script>
-  <script src="case-management.js?v=20261107-2"></script>
-  <script src="vendor/chart-4.6.1.umd.min.js"></script>
-  <script src="report-analytics.js?v=20261104-1"></script>
-  <script src="operations-reports.js?v=20261111-followup2"></script>
-  <script src="platform-admin.js?v=20261029-2"></script>
-  <script src="privacy-manager.js?v=20261204-privacy1"></script>
-  <script src="demo-company.js?v=20261204-demo2"></script>
-  <script src="app.js?v=20261204-demo1"></script>
+  <script src="vendor/supabase-2.120.0.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV"></script>
+  <script src="vendor/xlsx-0.20.3.min.js" integrity="sha384-OCaw6uNs30GTcW9MqFziK3g1RcS7a0najiL0HblvoKCXxfpvaGisRuDF+Nxuhawn"></script>
+  <script src="workbook-import.js?v=20261124-sudeco-active" integrity="sha384-suJ88sgjMasbRlUgOWxjj18XNY1qsw+PKe3ddBX7pGOhWJ9QvgMWA93Sr83kB1km"></script>
+  <script src="case-domain.js?v=20261107-2" integrity="sha384-YXObnqAX7aNJ+jw4533Hv7dlHQ36aOJUfhjl/QqY8R5wWtHUYa06rGRAmFVQor6k"></script>
+  <script src="case-management.js?v=20261107-2" integrity="sha384-KCqw9jxP+wRJn8Zj9exugQ3iru+u05lrjiOq/s5jfL6hO2UsfZG3ZcaP3e3aCS78"></script>
+  <script src="vendor/chart-4.6.1.umd.min.js" integrity="sha384-JYnJDYzwckeN9gl4wrqfKYlge4CMQrFxk0XabXTl4JfzfXbgW3eLGMM3jk8GYi3j"></script>
+  <script src="report-analytics.js?v=20261104-1" integrity="sha384-KSkCaStRH2e9/uTHjJxjEvIcxeCcIbKziUcuYPbWO3MOcPCFwSV178Eph8t9aOQl"></script>
+  <script src="operations-reports.js?v=20261111-followup2" integrity="sha384-EJMkJChbXwR+s98EyxykSHYOyIJuEqlvM7wzV+2UONpEdsnVqWy5Ggt61oL2qRI2"></script>
+  <script src="platform-admin.js?v=20261029-2" integrity="sha384-LkqPbtW2xINRm47iYrA+wiDMTjJRqhYLmGzNR5VJHnxGM9aJl+tJSgwR+Ki1oU2w"></script>
+  <script src="privacy-manager.js?v=20261204-privacy1" integrity="sha384-Gti0QIZFvOuaf8s39NtUcvaPR61LEMNzQb48R055xMUsXRRp2venGH6Msbpg7VBt"></script>
+  <script src="demo-company.js?v=20261204-demo2" integrity="sha384-Fzx7ozCLE+/WMEq3HSUZPRV/cSEFe+zoqHp9ANVy7aX7s6nsCupH0w77MfZzLk/G"></script>
+  <script src="mfa.js?v=20261206" integrity="sha384-MXL5MKlzRdlCcWCCxeVtsB3w2Nb9TCcPcKuc4rXqEPAin1UI8FjCUQrNrjtlGjBu"></script>
+  <script src="pending-client.js?v=20261206" integrity="sha384-cMdA7QkcdtUYWuLdRQfl3B3INS1DTP/QNw9YJtfRdRgfSBKUOqh+r4G92NhzoDpm"></script>
+  <script src="app.js?v=20261206-security1" integrity="sha384-Tpylg1dtckA54EVdAaXHo5uPunrFxMAaVgU2aNPenGG39XpmWTTG8vYCfm/mcUAS"></script>
 </body>
 </html>
