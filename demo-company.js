@@ -6,10 +6,10 @@
  scope.BonoDemo={mount({client,getContext,onSaved,toast}){
   let identity='',epoch=0,busy=false,stopping=false,checked=0,changed=0,total=0,resetting=false,changeDetails=[];
   const banner=document.createElement('section');banner.id='company-demo-banner';banner.hidden=true;banner.setAttribute('aria-label','Empresa de demostración');
-  banner.innerHTML='<div><strong>DEMOSTRACIÓN</strong><p>40 expedientes ficticios · consultas y cambios simulados</p><small>Sin consultas a BANHVI ni correos reales.</small></div><div class="company-demo-actions"><button class="primary" data-demo-all>Simular escaneo</button><button class="ghost" data-demo-reset>Restablecer demo</button></div>';
+  banner.innerHTML='<div><strong>DEMOSTRACIÓN</strong><p>60 expedientes ficticios · consultas y cambios simulados</p><small>Sin consultas a BANHVI ni correos reales.</small></div><div class="company-demo-actions"><button class="primary" data-demo-all>Simular escaneo</button><button class="ghost" data-demo-reset>Restablecer demo</button></div>';
   document.querySelector('#app-view .content').prepend(banner);
   const sidebar=document.createElement('section');sidebar.id='company-demo-sidebar';sidebar.hidden=true;sidebar.setAttribute('aria-label','Controles de demostración');
-  sidebar.innerHTML='<strong>Demostración</strong><p>40 expedientes ficticios</p>';
+  sidebar.innerHTML='<strong>Demostración</strong><p>60 expedientes ficticios</p>';
   sidebar.append(banner.querySelector('.company-demo-actions').cloneNode(true));
   const menu=document.querySelector('#admin-sidebar');if(menu){menu.append(sidebar);banner.classList.add('has-sidebar-controls');}
   const controls=menu?[banner,sidebar]:[banner];
@@ -72,7 +72,7 @@
    }
   }
   async function reset(){
-   if(!allowed()||busy||resetting||!confirm('¿Restablecer los 40 expedientes ficticios y sus cambios de demostración?'))return;
+   if(!allowed()||busy||resetting||!confirm('¿Restablecer los 60 expedientes ficticios y sus cambios de demostración?'))return;
    const org=getContext().organization.id,generation=epoch;resetting=true;sync();
    try{await rpc('reset_demo_company',{p_org:org});if(generation!==epoch)return;$('[data-demo-rows]').replaceChildren();checked=changed=total=0;changeDetails=[];summary.hidden=true;summary.replaceChildren();counts();$('[data-demo-status]').textContent='Demostración restablecida. Podés simular otro escaneo.';await onSaved();toast('Los 20 expedientes de demostración están listos otra vez.');}
    catch(error){if(generation===epoch)toast(errors[error.message]||'No se pudo restablecer la demostración.');}
