@@ -333,3 +333,21 @@
 .monitor-state.is-off{background:#fde3e3;color:#a52a2a}
 .monitor-controls .welcome-actions{margin:0}
 .admin-dark .monitor-state.is-on{background:#123d2e;color:#9fe3c2}.admin-dark .monitor-state.is-off{background:#502a30;color:#ffb3b3}
+
+/* Vista previa del cliente: se muestra siempre como la ve el cliente (tema claro), aunque el panel esté en oscuro. */
+.admin-dark .client-preview-dialog {
+  color-scheme: light;
+  --ink: #12323a;
+  --muted: #6b7f83;
+  --line: #dfe7e1;
+  --card: #fff;
+  --surface: #f0f4f1;
+  --teal: #0d5b66;
+  --deep: #0b3b47;
+  --mint-soft: #e7f5ef;
+  --danger: #ba4a46;
+  background: #fff;
+  color: var(--ink);
+}
+.admin-dark .client-preview-dialog .brand-logo { filter: none; }
+.admin-dark .client-preview-dialog .icon-btn { background: var(--deep); color: #fff; border-color: transparent; }
