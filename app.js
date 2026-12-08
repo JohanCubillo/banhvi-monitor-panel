@@ -48,6 +48,7 @@ const profileFor = watch => caseProfiles.find(p=>p.watch_id===watch.id);
 const canEditCases = () => ['owner','admin','agent'].includes(currentMembership?.role);
 const caseManager = BonoManagement.mount({container:'#integral-case-management',client,getContext:()=>({organization:currentOrganization,membership:currentMembership,intakeAvailable}),onSaved:async()=>{await loadData();const watch=watches.find(w=>w.id===currentWatchId);if(watch)$('#internal-deadline').innerHTML=formalizationHtml(watch);},toast});
 const operationsReports = BonoReports.mount({container:'#operations-reports',getData:()=>({organizationId:currentOrganization?.id,watches,profiles:caseProfiles,events,documents,tasks}),onOpen:id=>openDetail(id),canExport:()=>['owner','admin'].includes(currentMembership?.role),toast});
+const chartsDashboard = BonoCharts.mount({container:'#admin-charts',getData:()=>({watches,profiles:caseProfiles}),onOpen:id=>openDetail(id)});
 const platformManager = BonoPlatform.mount({container:'#platform-admin',client,getContext:()=>({isPlatformAdmin,currentOrganization}),onChanged:async()=>{if(sessionUser)await showSession({user:sessionUser});},toast});
 const privacyManager=BonoPrivacy.mount({container:'#privacy-management',client,getContext:()=>({organization:currentOrganization,membership:currentMembership,user:sessionUser}),toast,onChanged:async()=>loadData(),onOpen:id=>openDetail(id)});
 const workbookImporter=BonoImport.mount({client,getContext:()=>({organization:currentOrganization,membership:currentMembership,userId:sessionUser?.id,watches,usedCases:storedCaseCount,intakeAvailable}),onImported:async()=>loadData(),toast});
@@ -307,6 +308,7 @@ function render() {
   renderFollowupSummary();
   renderCompliance();
   operationsReports.render();
+  chartsDashboard.render();
 }
 
 function renderCompliance(){
@@ -782,10 +784,11 @@ async function openAdminView(view){
   $('#admin-summary').classList.toggle('hidden',view!=='summary'||!currentOrganization);
   $('#admin-cases').classList.toggle('hidden',view!=='cases'||!currentOrganization);
   $('#admin-reports').classList.toggle('hidden',view!=='reports'||!currentOrganization);
+  $('#admin-charts').classList.toggle('hidden',view!=='charts'||!currentOrganization);
   $('#platform-admin').classList.toggle('hidden',view!=='platform');
   $('#platform-monitor').classList.toggle('hidden',view!=='platform'||!isPlatformAdmin);
   document.querySelectorAll('[data-admin-view]').forEach(button=>{const selected=button.dataset.adminView===view;button.classList.toggle('selected',selected);if(selected)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');});
-  if(view==='platform')await loadPlatform();else if(view==='reports')operationsReports.render();else if(view==='summary'){renderActivity();renderFollowupSummary();}
+  if(view==='platform')await loadPlatform();else if(view==='reports')operationsReports.render();else if(view==='charts')chartsDashboard.render();else if(view==='summary'){renderActivity();renderFollowupSummary();}
   window.scrollTo(0,0);
 }
 function clearCompanyData(){
@@ -816,7 +819,7 @@ async function selectOrganization(id){
   const termsAccepted=await privacyManager.requireAcceptance();
   if(currentOrganization?.id!==legalOrganizationId)return;
   if(!termsAccepted){await client.auth.signOut({scope:'local'});return;}
-  if(!['summary','cases','reports','platform'].includes(currentAdminView))currentAdminView='summary';await openAdminView(currentAdminView);await loadData();
+  if(!['summary','cases','reports','charts','platform'].includes(currentAdminView))currentAdminView='summary';await openAdminView(currentAdminView);await loadData();
 }
 let sessionSequence=0;
 async function showSession(session){

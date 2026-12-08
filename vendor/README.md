@@ -19,3 +19,14 @@ License: MIT (CHARTJS-LICENSE.md)
 SHA-256: 87364cc2b2a76a6684929e7d6b80b18a897794db38400caff1fcf1791c6925d2
 
 Used for responsive reports. The bundle is served with the site; report data stays in the browser.
+
+# Apache ECharts 6.1.0
+
+Vendored minified build, unmodified.
+
+Source: https://github.com/apache/echarts/blob/6.1.0/dist/echarts.min.js (tag 6.1.0, commit c5a48f5f97d23e5379720870b8444cd05b50ffb4)
+Documentation: https://echarts.apache.org/
+License: Apache-2.0 (ECHARTS-LICENSE.txt, includes NOTICE)
+SHA-256: b66b25aeb4df84e33199dc21694014d336d222cbd9deb0e5a7c14bd6aa0d0fd0
+
+Used for the "Gráficos" view. The bundle is served with the site; chart data stays in the browser.
