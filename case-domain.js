@@ -24,12 +24,26 @@
     {id:'special',label:'Programa especial',requirements:[...base,...technical,{id:'special_program',label:'Documentación específica del programa'}]},
     {id:'unconfirmed',label:'Modalidad por confirmar',requirements:[]}
   ];
+  // Etapas internas: solo el trabajo del equipo que BANHVI no publica. Mientras el expediente está
+  // en la entidad o en BANHVI, el estado oficial lo da la consulta automática.
   const stages = [
-    {id:'prequalification',label:'Precalificación'}, {id:'documents',label:'Documentación'},
-    {id:'entity_review',label:'Revisión de entidad'}, {id:'banhvi_review',label:'Revisión BANHVI'},
-    {id:'emitted',label:'Emisión'}, {id:'formalization',label:'Formalización'},
-    {id:'construction',label:'Construcción'}, {id:'closed',label:'Cerrado'}
+    {id:'prequalification',label:'Precalificación'}, {id:'documents',label:'Recolectando documentos'},
+    {id:'entity_review',label:'Enviado a la entidad'}, {id:'formalization',label:'Escritura / notario'},
+    {id:'construction',label:'Construcción'}, {id:'closed',label:'Entregado / cerrado'}
   ];
+  // Valores guardados con la lista anterior: se muestran como "Enviado a la entidad".
+  const legacyStages = {banhvi_review:'entity_review',emitted:'entity_review'};
+  const normalizeStage = id => legacyStages[id] || id;
+  const stageLabel = id => stages.find(s=>s.id===normalizeStage(id))?.label;
+  function suggestedStage(watch={},profile={}) {
+    const order=stages.map(s=>s.id),current=order.indexOf(normalizeStage(profile.workflow_stage));
+    const states=(Array.isArray(watch.last_states)?watch.last_states:[]).map(s=>String(s.description||'').trim().toUpperCase());
+    let stage=null,reason='';
+    if(states.some(d=>/^FORMALIZAD[OA]$/.test(d))){stage=profile.modality==='purchase'?'closed':'construction';reason='BANHVI ya reporta FORMALIZADO';}
+    else if(states.includes('EMITIDO')){stage='formalization';reason='BANHVI ya reporta EMITIDO';}
+    if(!stage||current>=order.indexOf(stage))return null;
+    return {stage,label:stageLabel(stage),reason};
+  }
   function parseDate(value) {
     if (typeof value !== 'string') return null;
     const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
@@ -102,11 +116,11 @@
     const q=normalizeSearch(query);if(!q)return true;
     const info=formalizationInfo(watch,profile);
     return [watch.label,watch.cedula,watch.case_number,watch.assigned_to,profile.financial_entity,
-      stages.find(s=>s.id===profile.workflow_stage)?.label,
+      stageLabel(profile.workflow_stage),
       ...(watch.last_states||[]).map(s=>s.description),
       formalizationComplete(watch,profile)?'formalización completada':info?'formalización pendiente':'',
       watch.last_error==='CASE_SELECTION_REQUIRED'?'varios casos pendiente de elegir caso revisión de casos':'',
       info?.elapsed,info?.days].some(value=>normalizeSearch(value).includes(q));
   }
-  scope.BonoCase={modalities,stages,requirementsFor,profileDefaults,officialFormalizationDate,formalizationInfo,formalizationComplete,matchesCaseSearch,normalizeSearch,checklistStats,evaluatePrequalification,parseDate,todayISO,isoDay};
+  scope.BonoCase={modalities,stages,normalizeStage,stageLabel,suggestedStage,requirementsFor,profileDefaults,officialFormalizationDate,formalizationInfo,formalizationComplete,matchesCaseSearch,normalizeSearch,checklistStats,evaluatePrequalification,parseDate,todayISO,isoDay};
 })(globalThis);

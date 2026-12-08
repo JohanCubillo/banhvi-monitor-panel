@@ -14,7 +14,7 @@
   const displayDate = value => { const n=day(value); return n===null ? 'Sin fecha' : new Intl.DateTimeFormat('es-CR',{ dateStyle:'medium',timeZone:'UTC' }).format(new Date(n*86400000)); };
   const dateISO = value => value&&Number.isFinite(Date.parse(value)) ? new Intl.DateTimeFormat('en-CA',{timeZone:'America/Costa_Rica',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(value)) : '';
   const money = value => new Intl.NumberFormat('es-CR',{style:'currency',currency:'CRC',maximumFractionDigits:0}).format(Number(value)||0);
-  const stageLabel = stage => array(domain().stages).find(s=>s.id===stage)?.label || stage || 'Sin etapa definida';
+  const stageLabel = stage => (domain().stageLabel ? domain().stageLabel(stage) : array(domain().stages).find(s=>s.id===stage)?.label) || stage || 'Sin etapa definida';
   const modalityLabel = modality => array(domain().modalities).find(s=>s.id===modality)?.label || modality || 'Sin modalidad';
   const elapsed = value => { const first=day(value), now=day(today()); return first===null||now===null ? null : Math.max(0,now-first); };
   const percent = (n,d) => d ? Math.round(n/d*100) : 0;
