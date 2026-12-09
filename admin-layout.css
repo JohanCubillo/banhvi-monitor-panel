@@ -351,3 +351,9 @@
 }
 .admin-dark .client-preview-dialog .brand-logo { filter: none; }
 .admin-dark .client-preview-dialog .icon-btn { background: var(--deep); color: #fff; border-color: transparent; }
+
+/* Ocultar empresas del selector (solo en este equipo) */
+.hide-orgs-list { display: grid; gap: 8px; margin: 14px 0 6px; }
+.hide-orgs-list .hide-org-option { margin: 0; }
+.hide-org-option { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line, rgba(127,127,127,.3)); border-radius: 10px; cursor: pointer; font-weight: 600; }
+.hide-org-option input { width: 18px; height: 18px; margin: 0; }

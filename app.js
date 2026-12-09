@@ -798,12 +798,44 @@ function clearCompanyData(){
   loadSequence++;storedCaseCount=0;watches=[];events=[];operationalEvents=[];operationalLoadError=false;checkRequests=[];caseChoices=[];notes=[];tasks=[];documents=[];caseProfiles=[];consents=[];privacyRequests=[];auditEvents=[];currentWatchId=null;intakeAvailable=false;workbookImporter.invalidate();privacyManager.invalidate();
   $('#detail-dialog').close();$('#add-dialog').close();closeClientPreview();caseManager.close();render();
 }
+// Empresas ocultas en el selector de ESTE equipo (por ejemplo, para una demostración).
+// Solo cambia la lista visible: no quita accesos ni permisos.
+const HIDDEN_ORGS_KEY='bonoalerta-ocultas-selector';
+let pickerOrganizations=[];
+function hiddenOrganizations(){try{const value=JSON.parse(localStorage.getItem(HIDDEN_ORGS_KEY)||'[]');return Array.isArray(value)?value.filter(id=>typeof id==='string'):[];}catch{return[];}}
+function visibleOrganizations(active){const hidden=new Set(hiddenOrganizations());const visible=active.filter(org=>!hidden.has(org.id));return visible.length?visible:active;}
+function renderOrganizationPicker(active){
+  pickerOrganizations=active;const visible=visibleOrganizations(active);
+  const options=visible.map(org=>`<option value="${escapeHtml(org.id)}">${escapeHtml(org.name)}</option>`);
+  if(currentOrganization&&!visible.some(org=>org.id===currentOrganization.id)&&active.some(org=>org.id===currentOrganization.id))options.push(`<option value="${escapeHtml(currentOrganization.id)}">${escapeHtml(currentOrganization.name)}</option>`);
+  if(active.length>1)options.push('<option disabled>──────────</option><option value="__ocultar">Ocultar empresas en este equipo…</option>');
+  $('#organization-picker').innerHTML=options.join('');
+  $('#organization-picker-label').classList.toggle('hidden',active.length<2&&!isPlatformAdmin);
+  if(currentOrganization)$('#organization-picker').value=currentOrganization.id;
+  return visible;
+}
+function openHiddenOrganizations(){
+  const hidden=new Set(hiddenOrganizations());const list=$('#hide-orgs-list');
+  list.innerHTML=pickerOrganizations.map(org=>`<label class="hide-org-option"><input type="checkbox" value="${escapeHtml(org.id)}"${hidden.has(org.id)?' checked':''}> ${escapeHtml(org.name)}</label>`).join('');
+  $('#hide-orgs-message').textContent='';$('#hide-orgs-message').className='message';
+  $('#hide-orgs-dialog').showModal();
+}
+async function saveHiddenOrganizations(event){
+  event.preventDefault();
+  const ids=[...document.querySelectorAll('#hide-orgs-list input:checked')].map(input=>input.value).filter(id=>pickerOrganizations.some(org=>org.id===id));
+  if(ids.length>=pickerOrganizations.length){$('#hide-orgs-message').textContent='Dejá al menos una empresa visible.';$('#hide-orgs-message').className='message error';return;}
+  try{localStorage.setItem(HIDDEN_ORGS_KEY,JSON.stringify(ids));}catch{}
+  $('#hide-orgs-dialog').close();
+  const visible=renderOrganizationPicker(pickerOrganizations);
+  if(currentOrganization&&ids.includes(currentOrganization.id)&&visible[0]){await selectOrganization(visible[0].id);renderOrganizationPicker(pickerOrganizations);}
+}
+
 async function selectOrganization(id){
   const org=sessionOrganizations.find(o=>o.id===id&&o.active);if(!org)return;
   const member=sessionMemberships.find(m=>m.organization_id===id&&m.active);
   if(!isPlatformAdmin&&!member)return;
   clearCompanyData();currentOrganization=org;currentMembership=isPlatformAdmin?{organization_id:id,role:'owner',display_name:'Johan',active:true}:member;
-  localStorage.setItem('bonoalerta-current-organization',id);$('#organization-picker').value=id;
+  localStorage.setItem('bonoalerta-current-organization',id);if(pickerOrganizations.length&&![...$('#organization-picker').options].some(option=>option.value===id))renderOrganizationPicker(pickerOrganizations);$('#organization-picker').value=id;
   const manager=['owner','admin'].includes(currentMembership.role);
   $('#organization-name').textContent=org.name;
   const accessLabel=isPlatformAdmin?'Superadministrador':({owner:'Propietario',admin:'Administrador',agent:'Gestor',viewer:'Consulta'}[currentMembership.role]||'Usuario');
@@ -843,16 +875,15 @@ async function showSession(session){
   const active=sessionOrganizations.filter(org=>org.active);
   if(!isPlatformAdmin&&!active.length){currentOrganization=null;currentMembership=null;clearCompanyData();appView.classList.add('hidden');loginView.classList.remove('hidden');$('#login-message').textContent='Tu correo está verificado, pero todavía no tiene acceso a una empresa activa. Solicitá la asignación al superadministrador.';$('#login-message').className='message error';await client.auth.signOut();return;}
   $('#platform-navigation').classList.toggle('hidden',!isPlatformAdmin);
-  $('#organization-picker').innerHTML=active.map(org=>`<option value="${escapeHtml(org.id)}">${escapeHtml(org.name)}</option>`).join('');
-  $('#organization-picker-label').classList.toggle('hidden',active.length<2&&!isPlatformAdmin);
+  const visible=renderOrganizationPicker(active);
   loginView.classList.add('hidden');appView.classList.remove('hidden');
-  const selected=active.find(org=>org.slug===authParams.get('empresa'))||active.find(org=>org.id===currentOrganization?.id)||active.find(org=>org.id===localStorage.getItem('bonoalerta-current-organization'))||active[0];
+  const selected=active.find(org=>org.slug===authParams.get('empresa'))||visible.find(org=>org.id===currentOrganization?.id)||visible.find(org=>org.id===localStorage.getItem('bonoalerta-current-organization'))||visible[0];
   if(selected)await selectOrganization(selected.id);else{currentOrganization=null;currentMembership=null;clearCompanyData();$('#organization-name').textContent='BonoAlerta';$('#organization-plan').textContent='Superadministrador';await openAdminView('platform');}
   if(!activationHandled&&activationMode&&activationVerificationAccepted){activationHandled=true;openPasswordDialog(session,'activation');}
 }
 
 $('#company-legal-btn').onclick=()=>privacyManager.openCompanyDocuments();
-$('#login-form').addEventListener('submit',signIn);$('#reset-password-btn').onclick=requestPasswordReset;$('#magic-link-btn').onclick=()=>requestMagicLink(false);$('#activate-access-btn').onclick=()=>requestMagicLink(true);$('#organization-picker').onchange=event=>selectOrganization(event.target.value);$('#password-form').addEventListener('submit',saveNewPassword); $('#add-form').addEventListener('submit',addWatch); $('#open-add').onclick=()=>$('#add-dialog').showModal(); $('#close-add').onclick=$('#cancel-add').onclick=()=>$('#add-dialog').close(); $('#close-detail').onclick=()=>$('#detail-dialog').close(); $('#refresh-btn').onclick=()=>currentAdminView==='platform'?loadPlatform():loadData(); $('#logout-btn').onclick=signOutPanel; $('#search').addEventListener('input',e=>renderWatches(e.target.value));
+$('#login-form').addEventListener('submit',signIn);$('#reset-password-btn').onclick=requestPasswordReset;$('#magic-link-btn').onclick=()=>requestMagicLink(false);$('#activate-access-btn').onclick=()=>requestMagicLink(true);$('#organization-picker').onchange=event=>{if(event.target.value==='__ocultar'){event.target.value=currentOrganization?.id||'';openHiddenOrganizations();return;}selectOrganization(event.target.value);};$('#hide-orgs-form').addEventListener('submit',saveHiddenOrganizations);$('#hide-orgs-cancel').onclick=()=>$('#hide-orgs-dialog').close();$('#password-form').addEventListener('submit',saveNewPassword); $('#add-form').addEventListener('submit',addWatch); $('#open-add').onclick=()=>$('#add-dialog').showModal(); $('#close-add').onclick=$('#cancel-add').onclick=()=>$('#add-dialog').close(); $('#close-detail').onclick=()=>$('#detail-dialog').close(); $('#refresh-btn').onclick=()=>currentAdminView==='platform'?loadPlatform():loadData(); $('#logout-btn').onclick=signOutPanel; $('#search').addEventListener('input',e=>renderWatches(e.target.value));
 $('#accept-consultation-refresh').onclick=()=>loadData();
 $('#defer-consultation-refresh').onclick=()=>{
   dismissedConsultations=pendingConsultations;
