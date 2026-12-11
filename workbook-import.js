@@ -5,6 +5,9 @@
   const aliases={name:['NOMBRE','BENEFICIARIO','REFERENCIA'],cedula:['CEDULA','CÉDULA'],financial_entity:['ENTIDAD'],reported_status:['ESTADO EN BANHVI','ESTADO BANHVI'],reported_status_on:['FECHA DE ESTADO BANHVI','FECHA ESTADO BANHVI'],company_status:['ESTADO EMPRESA'],bono_type:['TIPO DE BONO','TIPO BONO'],zone:['ZONA'],submitted_on:['MES DE INGRESO','FECHA DE INGRESO','FECHA INGRESO'],observations:['OBSERVACION','OBSERVACIONES'],phone:['TELEFONO','TELÉFONO'],internal_color:['COLOR INTERNO Y CODIGO'],external_color:['COLOR EXTERNO Y CODIGO'],house_model:['MODELO DE CASA'],gutter_color:['COLOR CANOA'],window_frame_color:['COLOR MARCO DE VENTANA'],pvc_color:['COLOR TABLILLA PVC'],quote_notes:['OBSERVACION COTIZACION'],construction_started_on:['INICIO DE CONSTRUCCION'],construction_completed_on:['FINALIZACION DE CONSTRUCCION'],inspections:['INSPECCIONES REALIZADAS'],task_text:['TAREAS'],task_due_on:['FECHA DE TAREA']};
   const dateKeys=new Set(['reported_status_on','submitted_on','construction_started_on','construction_completed_on','task_due_on']);
   const longKeys=new Set(['observations','quote_notes','inspections','task_text']);
+  // Datos que BonoAlerta no guarda: pueden revelar salud, edad, situación familiar o socioeconómica, o son texto libre.
+  // Las columnas se siguen reconociendo (TAREAS marca la hoja de seguimiento), pero su contenido no se lee.
+  const noGuardar=new Set(['reported_status','reported_status_on','bono_type','observations','phone','task_text','task_due_on']);
   const normalized=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
   const person=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLocaleLowerCase().replace(/\s+/g,' ');
   const storedPerson=value=>String(value??'').trim().toLocaleLowerCase().replace(/\s+/g,' ');
@@ -83,9 +86,9 @@
         const cells=sheet.matrix[r];if(!cells.some(c=>text(c))){skipped++;continue;}
         const label=text(cells[columns.name]),idCell=cells[columns.cedula];
         if(['NOMBRE','BENEFICIARIO'].includes(normalized(label))||/^C.?DULA$/.test(normalized(text(idCell)))){skipped++;continue;}
-        const intake={category:kind==='detail'?'follow_up':/ART\s*59/i.test(sheet.name)?'art59':columns.task_text!==undefined?'follow_up':'ordinary_special',sources:[{sheet:sheet.name,row:r+1}]},warnings=[],errors=[];
+        const intake={category:kind==='detail'?'follow_up':/ART\s*59/i.test(sheet.name)?'ordinary_special':columns.task_text!==undefined?'follow_up':'ordinary_special',sources:[{sheet:sheet.name,row:r+1}]},warnings=[],errors=[];
         for(const [key,index] of Object.entries(columns)){
-          if(['name','cedula','financial_entity'].includes(key))continue;
+          if(['name','cedula','financial_entity'].includes(key)||noGuardar.has(key))continue;
           const cell=cells[index],value=text(cell);
           if(dateKeys.has(key)){const d=dateValue(cell,book.date1904);if(d.date)intake[key]=d.date;else if(d.original){intake[key+'_text']=d.original;warnings.push(`Fecha sin confirmar: ${key}`);}}
           else if(value)intake[key]=value;
@@ -189,7 +192,7 @@
     async function save(){
       if(busy||!parsed||outcome)return;if(!matchingContext()){message('La cuenta o la empresa cambió. Cerrá y volvé a abrir la importación para la empresa correcta.',true);return;}
       recompute();if(!snapshot.intakeAvailable||!analysis.payload.length||analysis.payload.length>MAX_CASES){message('Revisá la actualización y las filas antes de guardar.',true);return;}
-      const rows=clone(analysis.payload),organizationId=snapshot.id,userId=snapshot.userId,selectedMode=mode,fileName=parsed.fileName,operationRevision=revision;
+      const rows=clone(analysis.payload).map(row=>{delete row.intake_data.sources;return row;}),organizationId=snapshot.id,userId=snapshot.userId,selectedMode=mode,fileName=parsed.fileName,operationRevision=revision;
       busy=true;render();dialog.querySelectorAll('input,select,[data-bi-prev],[data-bi-next]').forEach(control=>{control.disabled=true;});
       try{
         const bytes=new TextEncoder().encode(JSON.stringify({fileName,mode:selectedMode,rows})),hash=await crypto.subtle.digest('SHA-256',bytes),key=[...new Uint8Array(hash)].map(b=>b.toString(16).padStart(2,'0')).join('');
