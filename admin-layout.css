@@ -21,7 +21,8 @@
 .watch-row .row-actions button { min-height: 38px; font-size: 13px; }
 .watch-row .row-actions [data-detail] { grid-column: 1; grid-row: 1; font-weight: 700; }
 .watch-row .row-actions [data-toggle] { grid-column: 2; grid-row: 1; }
-.watch-row .row-actions [data-check] { grid-column: 1 / -1; grid-row: 2; }
+.watch-row .row-actions [data-banhvi] { grid-column: 1 / -1; grid-row: 2; border-color: var(--teal); color: var(--teal); font-weight: 700; }
+.watch-row .row-actions [data-check] { grid-column: 1 / -1; grid-row: 3; }
 #search { min-width: 0; }
 #app-view .filters { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); width: min(100%,680px); }
 #app-view .filters > * { width: 100%; min-width: 0; }

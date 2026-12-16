@@ -374,12 +374,22 @@ function renderWatches(query='') {
     <div class="cell"><span class="cell-label">Caso BANHVI</span><strong>${w.case_number?`#${escapeHtml(w.case_number)}`:'Caso aún no obtenido'}</strong><small>Gestión interna: ${escapeHtml(BonoCase.stageLabel(profileFor(w)?.workflow_stage)||'por configurar')}</small></div>
     <div class="cell"><span class="cell-label">Estado BANHVI (consulta)</span><strong>${escapeHtml(latestState(w.last_states))}</strong>${w.last_success_at?`<small>Última consulta completada: ${escapeHtml(formatDate(w.last_success_at))}</small>`:''}${consultationNoticeHtml(w)}${consultPlanHtml(w)}${queuedCheckHtml(w)}${formalizationRowHtml(w)}${profileFor(w)?`<small>${escapeHtml(documentationLabel(profileFor(w)))}</small>`:''}</div>
     <div><span class="badge ${needsCaseReview(w)?'case-selection':w.last_error?'error':w.enabled?'':'paused'}">${needsCaseReview(w)?escapeHtml(caseReviewLabel(w)):w.last_error?'Revisar consulta':w.enabled?'Monitoreo activo':'Monitoreo pausado'}</span></div>
-    <div class="row-actions"><button data-detail="${w.id}" title="Ver estados y gestionar">${needsCaseReview(w)&&!caseChoices.some(c=>c.watch_id===w.id&&c.selected_case_number)?w.case_number?'Revisar casos':'Elegir caso':'Ver'}</button>${canEditCases()&&scope!=='paused'?`<button data-check="${w.id}" title="Solicitar revisión prioritaria en la próxima ejecución del robot" ${!w.enabled||checkRequests.some(r=>r.watch_id===w.id&&r.status==='pending')?'disabled':''}>${checkRequests.some(r=>r.watch_id===w.id&&r.status==='pending')?'Consulta en cola':currentOrganization?.is_demo?'Simular consulta':'Consultar BANHVI'}</button><button data-toggle="${w.id}" title="${w.enabled?'Pausar':'Activar'}">${w.enabled?'Pausar':'Activar'}</button>`:''}</div>
+    <div class="row-actions"><button data-detail="${w.id}" title="Ver estados y gestionar">${needsCaseReview(w)&&!caseChoices.some(c=>c.watch_id===w.id&&c.selected_case_number)?w.case_number?'Revisar casos':'Elegir caso':'Ver'}</button>${w.case_number?`<button class="open-banhvi" data-banhvi="${w.id}" title="Abrir este caso en el sitio del BANHVI para revisarlo usted mismo (se abre en una pestaña de su navegador)">Abrir en BANHVI ↗</button>`:''}${canEditCases()&&scope!=='paused'?`<button data-check="${w.id}" title="Solicitar revisión prioritaria en la próxima ejecución del robot" ${!w.enabled||checkRequests.some(r=>r.watch_id===w.id&&r.status==='pending')?'disabled':''}>${checkRequests.some(r=>r.watch_id===w.id&&r.status==='pending')?'Consulta en cola':currentOrganization?.is_demo?'Simular consulta':'Consultar BANHVI'}</button><button data-toggle="${w.id}" title="${w.enabled?'Pausar':'Activar'}">${w.enabled?'Pausar':'Activar'}</button>`:''}</div>
   </article>`).join(''):'<div class="empty">No encontramos expedientes.</div>';
   document.querySelectorAll('[data-detail]').forEach(b=>b.onclick=()=>openDetail(b.dataset.detail));
   document.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=()=>toggleWatch(b.dataset.toggle));
   document.querySelectorAll('[data-check]').forEach(b=>b.onclick=()=>requestWatchCheck(b.dataset.check,b));
+  document.querySelectorAll('[data-banhvi]').forEach(b=>b.onclick=()=>openBanhviCase(b.dataset.banhvi));
   renderPagination('#watch-pagination',watchPagination,rows.length,()=>renderWatches($('#search').value),{label:'expedientes',pageSizes:true});
+}
+
+// Revisión manual, de uno en uno: abre el caso en el sitio del BANHVI, en el navegador de la persona.
+// No lo consulta el robot ni se lee la respuesta aquí; la persona revisa y actualiza el estado a mano.
+function openBanhviCase(id){
+  const w=watches.find(x=>x.id===id);
+  const number=String(w?.case_number||'').trim();
+  if(!/^\d{5,20}$/.test(number)){toast('Ese expediente todavía no tiene número de caso del BANHVI.');return;}
+  window.open('https://www.banhvi.fi.cr/caso.aspx?caso='+encodeURIComponent(number),'_blank','noopener,noreferrer');
 }
 
 function renderCaseChoices(w){
