@@ -18,6 +18,7 @@ let storedCaseCount = 0;
 let operationalLoadError = false;
 let checkRequests = [];
 let caseChoices = [];
+let consultPlan = new Map(); // plan de consultas del día (private.consult_plan): mismo orden que usa el motor
 let notes = [];
 let tasks = [];
 let documents = [];
@@ -96,6 +97,17 @@ function consultationErrorLabel(value){
   const messages={CASE_SELECTION_REQUIRED:'BANHVI devolvió varios casos o el caso vinculado no aparece. Abrí «Ver» para revisar',CASE_IDENTITY_CHANGED:'BANHVI abrió un caso distinto del vinculado; conservamos los estados anteriores',CASE_NOT_FOUND:'BANHVI no devolvió resultados para esta cédula en la última búsqueda',CASE_NOT_RESOLVED:'No se pudo abrir un caso automáticamente; requiere revisión'};
   messages.STATES_TABLE_UNAVAILABLE='El robot no encontró la tabla de estados';messages.STATES_CONTROLS_NOT_READY='Los controles de Estados no terminaron de cargar';messages.STATES_PANEL_NOT_OPEN='La sección Estados no se abrió correctamente';
   return Object.hasOwn(messages,code)?`${messages[code]} (${code})`:code;
+}
+function consultPlanHtml(w){
+  const plan=consultPlan.get(w.id);if(!plan||!w.enabled)return '';
+  if(plan.toca_hoy)return `<small class="consult-plan today">Toca consultar hoy · turno ${escapeHtml(String(plan.posicion))} · ${escapeHtml(plan.motivo)}</small>`;
+  if(plan.proxima){const [y,m,d]=String(plan.proxima).split('-');return `<small class="consult-plan">Próxima consulta: ${escapeHtml(`${d}/${m}/${y}`)}</small>`;}
+  return `<small class="consult-plan done">${escapeHtml(plan.motivo)}</small>`;
+}
+function consultPlanRank(w){
+  const plan=consultPlan.get(w.id);if(!plan)return[3,0];
+  if(plan.toca_hoy)return[0,plan.posicion||0];
+  return plan.proxima?[1,Date.parse(plan.proxima)]:[2,0];
 }
 function queuedCheckHtml(w){
   const request=checkRequests.find(r=>r.watch_id===w.id&&r.status==='pending');
@@ -259,19 +271,21 @@ async function loadData() {
   const nextWatches=hidePreserved?savedWatches.filter(w=>w.enabled):savedWatches,ids=nextWatches.map(w=>w.id);
   $('#monitoring-scope').classList.toggle('hidden',hidePreserved);
   if(hidePreserved)$('#monitoring-scope').value='active';
-  const [eventResult,noteResult,taskResult,documentResult,profileResult,intakeProbe,checkResult,choicesResult,operationalResult]=await Promise.all([
+  const [eventResult,noteResult,taskResult,documentResult,profileResult,intakeProbe,checkResult,choicesResult,operationalResult,planResult]=await Promise.all([
     readWatchRows('monitor_outbox','id,watch_id,status,created_at,sent_at,before_states,after_states',ids),
     readWatchRows('monitor_notes','*',ids),readWatchRows('monitor_tasks','*',ids),readWatchRows('monitor_documents','*',ids),
     readRows('monitor_case_profiles','*',q=>q.eq('organization_id',organizationId),'watch_id'),
     client.from('monitor_case_profiles').select('watch_id,intake_data').eq('organization_id',organizationId).limit(1),
     readWatchRows('monitor_check_requests','watch_id,status,requested_at,completed_at,last_error',ids,'requested_at'),
     readWatchRows('monitor_case_choices','watch_id,case_numbers,selected_case_number,observed_at',ids,'observed_at'),
-    readWatchRows('monitor_operational_alerts','id,watch_id,kind,status,created_at,sent_at,deadline_on,days_remaining',ids)
+    readWatchRows('monitor_operational_alerts','id,watch_id,kind,status,created_at,sent_at,deadline_on,days_remaining',ids),
+    client.rpc('monitor_consult_plan',{p_org:organizationId})
   ]);
   if(sequence!==loadSequence)return;
   watches=nextWatches;events=eventResult.data||[];
   operationalEvents=operationalResult.data||[];operationalLoadError=!!operationalResult.error;
   checkRequests=checkResult.data||[];
+  consultPlan=new Map((planResult?.error?[]:planResult?.data||[]).map(row=>[row.watch_id,row]));
   caseChoices=choicesResult.data||[];
   notes=noteResult.data||[];tasks=taskResult.data||[];documents=documentResult.data||[];
   caseProfiles=profileResult.data||[];caseFeaturesAvailable=!profileResult.error;
@@ -352,12 +366,13 @@ function renderWatches(query='') {
     .filter(w=>!officialStatus||(officialStatus==='__unread'?!w.last_states?.length:officialStatus==='__choose'?needsCaseReview(w):Object.hasOwn(monitorFilters,officialStatus)?monitorFilters[officialStatus].matches(w):latestState(w.last_states)===officialStatus))
     .filter(w=>!status||trafficStatus(w)===status).filter(w=>!priority||w.priority===priority).filter(w=>!modality||profileFor(w)?.modality===modality).filter(w=>!stage||BonoCase.normalizeStage(profileFor(w)?.workflow_stage)===stage)
     .filter(w=>{const info=formalizationInfo(w),completed=BonoCase.formalizationComplete(w,profileFor(w)||{});return(!emitted||(emitted==='yes'&&info)||(emitted==='no'&&!info)||(emitted==='completed'&&completed)||(emitted==='pending'&&info&&!completed))&&matchesDeadline(info);});
+  if($('#case-sort').value==='consult')rows.sort((a,b)=>{const x=consultPlanRank(a),y=consultPlanRank(b);return x[0]-y[0]||x[1]-y[1];});
   if($('#case-sort').value==='deadline')rows.sort((a,b)=>{const x=formalizationInfo(a),y=formalizationInfo(b);return (x&&!x.completed?x.days:Infinity)-(y&&!y.completed?y.days:Infinity);});
   const pageRange=paginationRange(watchPagination,rows.length),pageRows=rows.slice(pageRange.start,pageRange.end);
   $('#watch-list').innerHTML=rows.length?pageRows.map(w=>`<article class="watch-row ${trafficStatus(w)==='red'?'attention':trafficStatus(w)==='yellow'?'near-due':''}">
     <div class="watch-name"><div class="watch-icon">${escapeHtml((w.label||'E').slice(0,1).toUpperCase())}</div><div><strong><span class="traffic ${trafficStatus(w)}"></span>${escapeHtml(w.label||'Sin nombre')}</strong><small>Cédula ${escapeHtml(w.cedula)}</small><span class="priority">${escapeHtml(w.priority||'normal')} · ${escapeHtml(w.assigned_to||'Sin responsable')}</span></div></div>
     <div class="cell"><span class="cell-label">Caso BANHVI</span><strong>${w.case_number?`#${escapeHtml(w.case_number)}`:'Caso aún no obtenido'}</strong><small>Gestión interna: ${escapeHtml(BonoCase.stageLabel(profileFor(w)?.workflow_stage)||'por configurar')}</small></div>
-    <div class="cell"><span class="cell-label">Estado BANHVI (consulta)</span><strong>${escapeHtml(latestState(w.last_states))}</strong>${w.last_success_at?`<small>Última consulta completada: ${escapeHtml(formatDate(w.last_success_at))}</small>`:''}${consultationNoticeHtml(w)}${queuedCheckHtml(w)}${formalizationRowHtml(w)}${profileFor(w)?`<small>${escapeHtml(documentationLabel(profileFor(w)))}</small>`:''}</div>
+    <div class="cell"><span class="cell-label">Estado BANHVI (consulta)</span><strong>${escapeHtml(latestState(w.last_states))}</strong>${w.last_success_at?`<small>Última consulta completada: ${escapeHtml(formatDate(w.last_success_at))}</small>`:''}${consultationNoticeHtml(w)}${consultPlanHtml(w)}${queuedCheckHtml(w)}${formalizationRowHtml(w)}${profileFor(w)?`<small>${escapeHtml(documentationLabel(profileFor(w)))}</small>`:''}</div>
     <div><span class="badge ${needsCaseReview(w)?'case-selection':w.last_error?'error':w.enabled?'':'paused'}">${needsCaseReview(w)?escapeHtml(caseReviewLabel(w)):w.last_error?'Revisar consulta':w.enabled?'Monitoreo activo':'Monitoreo pausado'}</span></div>
     <div class="row-actions"><button data-detail="${w.id}" title="Ver estados y gestionar">${needsCaseReview(w)&&!caseChoices.some(c=>c.watch_id===w.id&&c.selected_case_number)?w.case_number?'Revisar casos':'Elegir caso':'Ver'}</button>${canEditCases()&&scope!=='paused'?`<button data-check="${w.id}" title="Solicitar revisión prioritaria en la próxima ejecución del robot" ${!w.enabled||checkRequests.some(r=>r.watch_id===w.id&&r.status==='pending')?'disabled':''}>${checkRequests.some(r=>r.watch_id===w.id&&r.status==='pending')?'Consulta en cola':currentOrganization?.is_demo?'Simular consulta':'Consultar BANHVI'}</button><button data-toggle="${w.id}" title="${w.enabled?'Pausar':'Activar'}">${w.enabled?'Pausar':'Activar'}</button>`:''}</div>
   </article>`).join(''):'<div class="empty">No encontramos expedientes.</div>';
